@@ -55,6 +55,8 @@
 \definecolor{VividPurple}{HTML}{000000}
 \definecolor{SlateGrey}{HTML}{2E2E2E}
 \definecolor{LightGrey}{HTML}{2E2E2E}
+\definecolor{FrenchFlagBlue}{HTML}{002654}
+\definecolor{FrenchFlagRed}{HTML}{CE1126}
 \colorlet{heading}{VividPurple}
 \colorlet{accent}{VividPurple}
 \colorlet{emphasis}{SlateGrey}
@@ -69,8 +71,8 @@
 \addbibresource{../../references.bib}
 
 \begin{document}
-\name{Dr. Hassan ISMAIL FAWAZ}
-\tagline{Generative AI Tech Lead | PhD in Artificial Intelligence}
+\name{Hassan ISMAIL FAWAZ}
+\tagline{Lead Forward Deployed AI Engineer\\Enterprise GenAI \& Agentic AI | PhD in Artificial Intelligence}
 % Cropped to square from https://en.wikipedia.org/wiki/Marissa_Mayer#/media/File:Marissa_Mayer_May_2014_(cropped).jpg, CC-BY 2.0
 \photo{2.7cm}{photo.png}
 \personalinfo{%
@@ -86,7 +88,13 @@
 %   \linkedin{https://www.linkedin.com/in/h-fawaz/}
 %\homepage{\href{https://hfawaz.github.io}{hfawaz.github.io}}
 % 
-\faGraduationCap~~\href{https://scholar.google.com/citations?user=oUrGNaoAAAAJ&hl=en}{20+ publications} 
+\faGraduationCap~~\href{https://scholar.google.com/citations?user=oUrGNaoAAAAJ&hl=en}{20+ publications}\hspace{1em}%
+\mbox{\tikz[baseline=1pt,x=1pt,y=1pt]{
+  \fill[FrenchFlagBlue] (0,0) rectangle (4,8);
+  \fill[white] (4,0) rectangle (8,8);
+  \fill[FrenchFlagRed] (8,0) rectangle (12,8);
+  \draw[black!25,line width=0.2pt] (0,0) rectangle (12,8);
+}\hspace{0.5em}French Citizen}%
    % I'm just making this up though.
 %   \orcid{https://orcid.org/0000-0003-1384-5996} % Obviously making this up too. If you want to use this field (and also other academicons symbols), add "academicons" option to \documentclass{altacv}
 }
@@ -100,112 +108,71 @@
 \AtBeginEnvironment{itemize}{\small}
 % \begin{fullwidth}
 
-\cvsection[page1sidebar]{Experiences}
+\cvsection[page1sidebar]{Experience}
 
-\cvevent{Generative AI Tech Lead}{GOSI (General Organization for Social Insurance)}{Feb 2025 -- Present}     {Riyadh, Saudi Arabia}
+\cvevent{Forward Deployed AI Engineering Lead\\{\small (Generative AI Tech Lead)}}
+  {GOSI (General Organization for Social Insurance)}{Feb 2025 -- Present}{Riyadh, Saudi Arabia}
 
 \begin{itemize}
-	\item Leading the team of \textbf{GenAI Engineers} building \href{https://my.gov.sa/en/news/678306}{GOSI Brain}
-	\item Designing GenAI \textbf{solution architectures} and microservices
-	\item Planning \& prioritizing business use cases and \textbf{AI RoadMap}
-	\item Developing GenAI applications to make \textbf{GOSI AI-First}
-	\item Deploying and scaling \textbf{LLMs} in production on \textbf{Google Cloud}
-	\item Integrating APIs with \textbf{AI Agents} and Model Context Protocol
-	\item Optimizing latency, throughput and \textbf{Time to First Token}
-	
+    \item Lead the GenAI engineering team delivering \href{https://my.gov.sa/en/news/678306}{GOSI Brain} from discovery and solution design through production deployment for an organization of \textbf{2,000+ employees}.
+    \item Work with business teams to turn operational problems into engineering requirements, prioritize a portfolio of \textbf{47 agentic AI use cases}, and define the delivery roadmap.
+    \item Build RAG applications and agentic workflows on shared microservices that teams can adapt across business use cases.
+    \item Integrate agents with enterprise systems through APIs and Model Context Protocol (MCP), with secure authentication and access controls.
+    \item Scale GPU inference on Google Cloud using Kubernetes and vLLM. The platform handled \textbf{1.4M+ API requests} and \textbf{28B+ tokens} in a 30-day period.
+    \item Tune throughput, concurrency, and time to first token. Set AI governance standards for evaluation, observability, and production deployment.
 \end{itemize}
 
 \divider
 
-\cvevent{GenAI Advisor}{}{Feb 2025 -- Present}     {Middle East}
+\cvevent{Enterprise AI Solutions \& Strategy Advisor}{}{Feb 2025 -- Present}{Middle East}
 
 \begin{itemize}
-	\item \textbf{Coached} executive leadership and directors on Generative AI principles, applications, and strategic implications.
-	\item \textbf{Architected} and developed pricing models for bespoke Generative AI solutions tailored to enterprise needs.
-	\item \textbf{Authored} and critically reviewed high-impact GenAI proposals and business cases to secure funding and stakeholder buy-in.
-	
+    \item Coach executives and directors on GenAI capabilities and adoption. Explain technical feasibility, limitations, and architecture trade-offs to business and engineering stakeholders.
+    \item Translate enterprise requirements into solution architectures and implementation roadmaps.
+    \item Design pricing models for custom AI solutions that account for infrastructure, inference, and deployment costs.
+    \item Write and review technical proposals and business cases to support funding decisions and stakeholder buy-in.
 \end{itemize}
 
-\divider 
+\divider
 
-\cvevent{Senior Machine Learning Engineer}{Beyond Limits}{Feb 2024 -- Feb 2025}     {Al Khobar, Saudi Arabia}
+\cvevent{Senior Forward Deployed AI Engineer\\{\small (Senior Machine Learning Engineer)}}
+  {Beyond Limits}{Feb 2024 -- Feb 2025}{Al Khobar, Saudi Arabia}
 
 \begin{itemize}
-	\item Scaling up and \textbf{load balancing} Large Language Models (\textbf{LLMs})
-	\item \textbf{Project Lead} at the client's site for a large oil and gas operator
-	\item \textbf{Data} pipelines for \textbf{completion} and \textbf{instruction tuning} 
-	\item Maintain and develop LLMs in production (\textbf{GenAI} / LLMOps)
-	\item Benchmark and evaluate various \textbf{vector databases}
-	\item Developing advanced \textbf{Retrieval Augmented Generation}
-	\item Fine tune \textbf{embedding} and \textbf{LLMs} (e.g. LORA)
-
+    \item Served as the on-site technical lead for a major Saudi oil and gas operator. Translated client requirements into architectures and delivered GenAI applications in the client environment.
+    \item Built retrieval-augmented generation (RAG) pipelines over enterprise knowledge. Benchmarked LLMs, embedding models, and vector databases for quality and performance.
+    \item Scaled and load-balanced LLM serving, optimized inference, and maintained live applications through LLMOps.
+    \item Built data pipelines for completion and instruction tuning. Used LoRA to adapt embedding models and LLMs for domain-specific retrieval and generation.
 \end{itemize}
 
-\divider 
+\clearpage
 
-\cvevent{Senior Machine Learning Engineer}{Ericsson}{May 2022 -- Jan 2024}     {Paris, France}
+\cvsection{Experience continued}
+
+\cvevent{Senior Machine Learning Engineer}{Ericsson}{May 2022 -- Jan 2024}{Paris, France}
 \begin{itemize}
-	\item \textbf{Data Architect}: Scaling \textbf{MLOps} framework for deep learning
-	\vspace{0.3em}
-	\begin{itemize}
-		\item Build on top of managed Elastic \textbf{K8s} in \textbf{AWS}
-		\item Setup \textbf{CI/CD} pipelines for infrastructure as code (\textbf{IAAC}) 
-		\item Implement \textbf{experiment tracking} and serving using \textbf{MLFlow}
-		\item Ensure \textbf{reproducibility} via \textbf{Docker} and \textbf{Kubeflow}
-	\end{itemize}
-    \item \textbf{Tech Lead}: In-house research \href{https://github.com/EricssonResearch/UDA-4-TSC}{project} on \textbf{transfer learning}
-    \vspace{0.3em}
-    \begin{itemize}
-    	\item[-] Setup \textbf{best practices} for \textbf{Deep Learning} experimentation
-        \item[-] Code review \& \textbf{mentoring} of PhD students \& data scientists
-        \item[-] \textbf{Scale up Deep Learning experiments} on \textbf{Kubernetes}
-        \item[-] Define the research project \textbf{roadmap} \& team responsibilities
-    \end{itemize}
-    \item \textbf{Machine Learning Engineer}: developing a microservice
-    \vspace{0.3em}
-    \begin{itemize}
-        \item[-] Interact with \textbf{Kafka} based communication system 
-        \item[-] Develop \textbf{ML Ops} \& model \textbf{Life Cycle Management} (LCM)
-    \end{itemize}
-	
-	\item \textbf{Data Engineer}: develop big data processing pipelines 
-	\vspace{0.3em}
-	\begin{itemize}
-		\item[-] \textbf{Spark} for extracting \& normalizing \textbf{parquet} data
-		\item[-] \textbf{Clustering} \& \textbf{Forecasting} of \textbf{time series} 
-	\end{itemize}
-	
+    \item Scaled a deep learning MLOps platform on AWS-managed Kubernetes. Set up CI/CD for infrastructure as code and reproducible experiments with Docker and Kubeflow.
+    \item Implemented MLflow for experiment tracking and model serving. Built a Kafka-integrated microservice for model lifecycle management.
+    \item Led a \href{https://github.com/EricssonResearch/UDA-4-TSC}{transfer learning research project}. Set the roadmap, scaled experiments on Kubernetes, and reviewed code while mentoring PhD students and data scientists.
+    \item Built Spark pipelines to extract and normalize Parquet data for time series clustering and forecasting.
 \end{itemize}
 
 \divider
 
 \cvevent{Machine Learning Engineer}{Besedo}{Oct 2020 -- April 2022}     {Paris, France}
 \begin{itemize}
-	\item[-]  Content moderation using \textbf{Deep and Machine Learning}
-	\item[-] \textbf{Guide \& mentor} junior data scientists and linguistics
-	\item[-] Evaluate \textbf{NLP} \textbf{transformer} models for \textbf{text classification}  
-	\item[-] Develop \textbf{microservices} for live computer vision inference 
-	\item[-] \textbf{Monitor} model \textbf{performance} and decay (e.g. accuracy)
-	\item[-] Evaluate concept \& data \textbf{drift}, covariate \& label \textbf{shift}
-	\item[-] Contribute to \textbf{HuggingFace}'s open source datasets (\href{https://github.com/pulls?q=is%3Apr+author%3Ahfawaz+archived%3Afalse+is%3Aclosed+huggingface+is%3Amerged}{link})
+    \item Evaluated NLP transformers for text classification in automated content moderation and built microservices for live computer vision inference.
+    \item Monitored production model accuracy and investigated data and concept drift, including shifts in inputs and labels.
+    \item Mentored junior data scientists and linguists and contributed to \href{https://github.com/pulls?q=is%3Apr+author%3Ahfawaz+archived%3Afalse+is%3Aclosed+huggingface+is%3Amerged}{Hugging Face's open-source datasets}.
 \end{itemize}
 
-\divider
+\cvsubsection{Earlier experience}
+\begin{itemize}
+    \item \textbf{Visiting Machine Learning Researcher}, Monash University (Melbourne, Nov--Dec 2019). Classified satellite image time series.
+    \item \textbf{Deep Learning Lecturer}, Université Haute-Alsace (Mulhouse, Sep 2018--2021). Taught advanced deep learning.
+    \item \textbf{Software Developer Intern}, Orange Labs (Nice, Mar--Sep 2017). Built a Java recommender using RDF triples.
+\end{itemize}
 
-
-\cvevent{Visiting Machine Learning Researcher}{Monash University}{Nov 2019 -- Dec 2019}     {Melbourne, Australia}
-{Classifying satellite image time series.}\\
-\divider
-
-\cvevent{Deep Learning Lecturer}{Université Haute-Alsace}{Sep 2018 -- 2021}     {Mulhouse, France}
-{Giving an advanced course on  deep neural networks.}\\
-
-\divider
-
-\cvevent{Software Developer Intern}{Orange Labs}{Mar 2017 -- Sep 2017}     {Nice, France}
-\textbf{Java} recommendation system based on \textbf{RDF triplet data}
-
-\divider
 %
 %\cvevent{Freelance Web Development}{MradMCC}{Mar 2016 -- Aug 2016}{Beirut, Lebanon}
 %{Creating a WordPress website that can be found \href{http://www.mradmcc.com/home/}{here}.}
