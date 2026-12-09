@@ -67,36 +67,36 @@
 \renewcommand{\itemmarker}{{\small\textbullet}}
 \renewcommand{\ratingmarker}{\faCircle}
 
-%% sample.bib contains your publications
+% Keep the last two words of publication venues together on wrapped lines.
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    \map[foreach={journal,journaltitle,booktitle}]{
+      \step[fieldsource=\regexp{$MAPLOOP}, match=\regexp{(\S+)\s+(\S+)$}, replace=\regexp{\\mbox\{$1\x20$2\}}]
+    }
+  }
+}
+
 \addbibresource{../../references.bib}
 
 \begin{document}
 \name{Hassan ISMAIL FAWAZ}
-\tagline{Lead Forward Deployed AI Engineer\\Enterprise GenAI \& Agentic AI | PhD in Artificial Intelligence}
+\tagline{Forward Deployed Engineer\\Cloud, Solution \& AI Architect | PhD in Artificial Intelligence}
 % Cropped to square from https://en.wikipedia.org/wiki/Marissa_Mayer#/media/File:Marissa_Mayer_May_2014_(cropped).jpg, CC-BY 2.0
 \photo{2.7cm}{photo.png}
+\newcommand{\cvcontact}[2]{\mbox{#1\hspace{0.5em}#2}}
 \personalinfo{%
-  % Not all of these are required!
-  % You can add your own with \printinfo{symbol}{detail}
-  \email{hassanismailfawaz@gmail.com}
-%   \phone{+33769186977}
-%  \mailaddress{Address, Street, 00000 County}
-  \location{Saudi Arabia}
-%  \homepage{marissamayr.tumblr.com/}
-%  \twitter{@marissamayer}
- \github{\href{https://github.com/hfawaz}{2000+ \faStar}}
-%   \linkedin{https://www.linkedin.com/in/h-fawaz/}
-%\homepage{\href{https://hfawaz.github.io}{hfawaz.github.io}}
-% 
-\faGraduationCap~~\href{https://scholar.google.com/citations?user=oUrGNaoAAAAJ&hl=en}{20+ publications}\hspace{1em}%
-\mbox{\tikz[baseline=1pt,x=1pt,y=1pt]{
-  \fill[FrenchFlagBlue] (0,0) rectangle (4,8);
-  \fill[white] (4,0) rectangle (8,8);
-  \fill[FrenchFlagRed] (8,0) rectangle (12,8);
-  \draw[black!25,line width=0.2pt] (0,0) rectangle (12,8);
-}\hspace{0.5em}French Citizen}%
-   % I'm just making this up though.
-%   \orcid{https://orcid.org/0000-0003-1384-5996} % Obviously making this up too. If you want to use this field (and also other academicons symbols), add "academicons" option to \documentclass{altacv}
+  \cvcontact{\faEnvelope}{hassanismailfawaz@gmail.com}\hfill
+  \cvcontact{\faMapMarker}{Saudi Arabia}\hfill
+  \cvcontact{\faGithub}{\href{https://github.com/hfawaz}{2000+ \faStar}}\hfill
+  \cvcontact{\faGraduationCap}{\href{https://scholar.google.com/citations?user=oUrGNaoAAAAJ&hl=en}{20+ publications}}\hfill
+  \cvcontact{%
+    \tikz[baseline=1pt,x=1pt,y=1pt]{
+      \fill[FrenchFlagBlue] (0,0) rectangle (4,8);
+      \fill[white] (4,0) rectangle (8,8);
+      \fill[FrenchFlagRed] (8,0) rectangle (12,8);
+      \draw[black!25,line width=0.2pt] (0,0) rectangle (12,8);
+    }%
+  }{French Citizen}%
 }
 
 %% Make the header extend all the way to the right, if you want.
@@ -110,11 +110,11 @@
 
 \cvsection[page1sidebar]{Experience}
 
-\cvevent{Forward Deployed AI Engineering Lead\\{\small (Generative AI Tech Lead)}}
+\cvevent{Forward Deployed AI Engineering Lead}
   {GOSI (General Organization for Social Insurance)}{Feb 2025 -- Present}{Riyadh, Saudi Arabia}
 
 \begin{itemize}
-    \item Lead the GenAI engineering team delivering \href{https://my.gov.sa/en/news/678306}{GOSI Brain} from discovery and solution design through production deployment for an organization of \textbf{2,000+ employees}.
+    \item Lead the GenAI engineering team delivering \href{https://my.gov.sa/en/news/678306}{GOSI Brain} from discovery and solution design through production deployment for an organization of \textbf{3,000+ employees}.
     \item Work with business teams to turn operational problems into engineering requirements, prioritize a portfolio of \textbf{47 agentic AI use cases}, and define the delivery roadmap.
     \item Build RAG applications and agentic workflows on shared microservices that teams can adapt across business use cases.
     \item Integrate agents with enterprise systems through APIs and Model Context Protocol (MCP), with secure authentication and access controls.
@@ -124,7 +124,7 @@
 
 \divider
 
-\cvevent{Enterprise AI Solutions \& Strategy Advisor}{}{Feb 2025 -- Present}{Middle East}
+\cvevent{Enterprise AI Solutions \& Strategy Advisor}{Self-Employed}{Feb 2025 -- Present}{Middle East}
 
 \begin{itemize}
     \item Coach executives and directors on GenAI capabilities and adoption. Explain technical feasibility, limitations, and architecture trade-offs to business and engineering stakeholders.
@@ -135,14 +135,15 @@
 
 \divider
 
-\cvevent{Senior Forward Deployed AI Engineer\\{\small (Senior Machine Learning Engineer)}}
-  {Beyond Limits}{Feb 2024 -- Feb 2025}{Al Khobar, Saudi Arabia}
+\cvevent{Senior Forward Deployed AI Engineer}
+  {Aramco}{Feb 2024 -- Feb 2025}{Al Khobar, Saudi Arabia}
 
 \begin{itemize}
-    \item Served as the on-site technical lead for a major Saudi oil and gas operator. Translated client requirements into architectures and delivered GenAI applications in the client environment.
+    \item Led on-site GenAI delivery for an Aramco client engagement. Translated requirements into solution designs and deployed applications in Aramco's environment.
     \item Built retrieval-augmented generation (RAG) pipelines over enterprise knowledge. Benchmarked LLMs, embedding models, and vector databases for quality and performance.
     \item Scaled and load-balanced LLM serving, optimized inference, and maintained live applications through LLMOps.
-    \item Built data pipelines for completion and instruction tuning. Used LoRA to adapt embedding models and LLMs for domain-specific retrieval and generation.
+    \item Built data pipelines for completion and instruction tuning. Adapted embedding models and LLMs with LoRA.
+    \item Ran fine-tuning workloads with Slurm on an on-premises cluster of more than \textbf{300 NVIDIA H100 GPUs}.
 \end{itemize}
 
 \clearpage
@@ -152,7 +153,7 @@
 \cvevent{Senior Machine Learning Engineer}{Ericsson}{May 2022 -- Jan 2024}{Paris, France}
 \begin{itemize}
     \item Scaled a deep learning MLOps platform on AWS-managed Kubernetes. Set up CI/CD for infrastructure as code and reproducible experiments with Docker and Kubeflow.
-    \item Implemented MLflow for experiment tracking and model serving. Built a Kafka-integrated microservice for model lifecycle management.
+    \item Implemented MLflow for experiment tracking and model serving. Built a Kafka-integrated microservice to manage models throughout their lifecycle.
     \item Led a \href{https://github.com/EricssonResearch/UDA-4-TSC}{transfer learning research project}. Set the roadmap, scaled experiments on Kubernetes, and reviewed code while mentoring PhD students and data scientists.
     \item Built Spark pipelines to extract and normalize Parquet data for time series clustering and forecasting.
 \end{itemize}
@@ -168,7 +169,7 @@
 
 \cvsubsection{Earlier experience}
 \begin{itemize}
-    \item \textbf{Visiting Machine Learning Researcher}, Monash University (Melbourne, Nov--Dec 2019). Classified satellite image time series.
+    \item \textbf{Visiting Machine Learning Researcher}, Monash University (Melbourne, Nov--Dec 2019). Applied machine learning to classify time series from satellite imagery.
     \item \textbf{Deep Learning Lecturer}, Université Haute-Alsace (Mulhouse, Sep 2018--2021). Taught advanced deep learning.
     \item \textbf{Software Developer Intern}, Orange Labs (Nice, Mar--Sep 2017). Built a Java recommender using RDF triples.
 \end{itemize}
