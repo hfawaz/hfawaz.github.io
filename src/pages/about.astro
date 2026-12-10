@@ -1,24 +1,29 @@
 ---
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
-import { profile, product } from '../data/profile';
+import { profile, product, gosiBrain } from '../data/profile';
 import academic from '../data/academic.json';
 ---
 
-<Layout title="About">
+<Layout
+  title="About"
+  description="Hassan Ismail Fawaz leads forward deployed AI engineering at GOSI and holds a PhD focused on deep learning for time series classification."
+>
   <div class="wrap">
     <header class="page-intro">
-      <p class="eyebrow">THE LONGER STORY</p>
       <h1>
-        A life of <em>learning.</em>
+        About <em>Hassan</em>
       </h1>
-      <p>AI expert. Researcher. Always a student.</p>
+      <p>
+        {profile.specialization} · {profile.location} · {profile.citizenship}
+      </p>
     </header>
     <div class="about-layout">
       <aside class="about-sidebar">
         <p class="eyebrow">ON THIS PAGE</p>
         <nav aria-label="About sections">
           <a href="#background">Background</a>
+          <a href="#education">Education</a>
           {academic.map((section) => (
             <a href={`#${section.id}`}>{section.title}</a>
           ))}
@@ -30,20 +35,30 @@ import academic from '../data/academic.json';
       </aside>
       <div class="prose">
         <section id="background">
-          <h2>From research to application.</h2>
+          <h2>Background</h2>
           <p>
-            I’m currently an AI Expert at{' '}
-            <a href={profile.organizationUrl}>GOSI</a> in Riyadh, bringing
-            advances in generative AI into practice. Previously, I worked on
-            large language models and retrieval-augmented generation at Beyond
-            Limits, machine learning for wireless networks at Ericsson, and
-            automatic content moderation at Besedo.
+            I’m the {profile.role} at{' '}
+            <a href={profile.organizationUrl}>{profile.organization}</a> in
+            Riyadh. I work with business teams to define where AI can help, then
+            lead the design and deployment of{' '}
+            <a href={gosiBrain.url}>{gosiBrain.name}</a>. I also advise
+            executives independently on AI adoption, solution architecture, and
+            deployment costs.
+          </p>
+          <p>
+            Previously, I led on-site generative AI delivery for Aramco, built
+            MLOps infrastructure at Ericsson, and shipped machine learning
+            services for content moderation at Besedo.{' '}
+            <a href="/work/#experience">See my delivery experience</a>.
           </p>
           <p>
             I’m also the creator of <a href={product.url}>{product.name}</a>, an
             AI coaching platform for Rocket League. It turns match replays into
             specific feedback and helps players track their progress.
           </p>
+        </section>
+        <section id="education">
+          <h2>Education</h2>
           <p>
             In September 2020, I earned my PhD in Computer and Data Science at{' '}
             <a href="http://www.irimas.uha.fr/">IRIMAS</a>,{' '}
@@ -60,8 +75,46 @@ import academic from '../data/academic.json';
             .
           </p>
           <p>
-            I also hold two master’s degrees from 2017: Databases and Artificial
-            Intelligence from Université de Bourgogne in Dijon, and Software
+            Read my doctoral thesis,{' '}
+            <a href="https://arxiv.org/pdf/2010.00567">
+              Deep Learning for Time Series Classification (PDF)
+            </a>
+            .
+          </p>
+          <ul class="academic-list">
+            <li>
+              Benchmarked nine architectures by training 8,730 models across 97
+              datasets and released the{' '}
+              <a href="https://github.com/hfawaz/dl-4-tsc">
+                dl-4-tsc framework
+              </a>
+              .
+            </li>
+            <li>
+              Developed{' '}
+              <a href="https://arxiv.org/abs/1909.04939">InceptionTime</a>, a
+              convolutional ensemble that learns temporal patterns at several
+              scales.
+            </li>
+            <li>
+              Designed a{' '}
+              <a href="https://arxiv.org/abs/1811.01533">
+                transfer learning method
+              </a>
+              that used dynamic time warping to select source datasets and
+              improved accuracy on 71 of 85 datasets.
+            </li>
+            <li>
+              Developed{' '}
+              <a href="https://arxiv.org/pdf/1806.02750">
+                interpretable models for surgical skill assessment (PDF)
+              </a>
+              using multivariate motion data.
+            </li>
+          </ul>
+          <p>
+            I also hold master’s degrees in Databases and Artificial
+            Intelligence from Université de Bourgogne in Dijon and in Software
             Engineering from Université Antonine in Beirut.
           </p>
           <p>

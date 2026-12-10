@@ -14,11 +14,11 @@ interface Props {
 const { title, description = profile.description } = Astro.props;
 const pageTitle = title
   ? `${title} · ${profile.name}`
-  : `${profile.name} · AI & Machine Learning`;
+  : `${profile.name} · ${profile.headline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const navigation = [
-  { label: 'About', href: '/about/', icon: 'about' },
   { label: 'Work', href: '/work/', icon: 'work' },
+  { label: 'About', href: '/about/', icon: 'about' },
   { label: 'Publications', href: '/publications/', icon: 'publications' },
 ] as const;
 ---
@@ -88,7 +88,9 @@ const navigation = [
         <a class="footer-name" href="/">
           Hassan Ismail Fawaz
         </a>
-        <p>Research, engineering, and everything in between.</p>
+        <p>
+          {profile.headline} · {profile.specialization}
+        </p>
       </div>
       <div class="footer-links">
         <a class="icon-link" href={`mailto:${profile.email}`}>

@@ -71,7 +71,7 @@ After recompiling the CV from its existing LaTeX sources, replace the public PDF
 as well. The `/references.bib` download is generated from the root source file,
 so it cannot drift from the displayed publication list. Publication dates and
 links are taken from that file; they are not fetched from an external service.
-The displayed current role follows the existing site's GOSI biography.
+The displayed role and experience follow the industry CV.
 
 The old HTML, CSS, JavaScript, and template directories remain in the repository
 as historical source material. Astro only publishes generated pages and `public/`;

@@ -206,6 +206,9 @@ em {
   align-items: center;
   padding: 86px 0 76px;
 }
+.hero h1 {
+  font-size: clamp(3.2rem, 5.5vw, 4.9rem);
+}
 .location {
   display: flex;
   align-items: center;
@@ -262,30 +265,12 @@ em {
   background: #d8e2d5;
   aspect-ratio: 4/5;
 }
-.portrait-frame:after {
-  content: '';
-  position: absolute;
-  inset: 55% 0 0;
-  background: linear-gradient(transparent, #14261cdf);
-  pointer-events: none;
-}
 .portrait-frame img {
   height: 100%;
   width: 100%;
   object-fit: cover;
   object-position: 48% 50%;
   filter: saturate(0.65);
-}
-.portrait-label {
-  position: absolute;
-  z-index: 1;
-  bottom: 28px;
-  left: 25px;
-  color: #fff;
-  font-family: var(--serif);
-  font-size: 1.6rem;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
 }
 .portrait-caption {
   display: flex;
@@ -617,35 +602,48 @@ em {
 }
 .experience {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 45px;
   padding: 28px 0;
   border-top: 1px solid var(--line);
 }
-.experience h3 {
+.experience h3,
+.experience h4 {
   margin-bottom: 10px;
 }
-.experience h3 a {
-  text-decoration: none;
-}
 .experience h4 {
-  font-size: 0.92rem;
-  margin: 0 0 9px;
+  font-size: 1rem;
   font-weight: 550;
 }
-.experience p {
+.experience p,
+.experience ul,
+.skills-list dd {
   font-size: 0.88rem;
+  line-height: 1.75;
   color: var(--muted);
-  max-width: 650px;
   margin: 0;
 }
-.current-tag {
-  display: inline-block;
-  padding: 4px 10px;
-  background: var(--soft);
-  color: var(--green);
-  border-radius: 20px;
-  font-size: 0.65rem;
+.experience ul {
+  padding-inline-start: 1.2em;
+}
+.experience li + li {
+  margin-top: 8px;
+}
+.experience .text-link {
+  margin-top: 14px;
+}
+.experience-subheading {
+  margin: 30px 0 18px;
+}
+.skills-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 45px;
+  margin: 0;
+}
+.skills-list dt {
+  font-weight: 600;
+  margin-bottom: 8px;
 }
 .stacked-links {
   display: flex;
@@ -765,9 +763,6 @@ em {
   .portrait-frame {
     aspect-ratio: 3/4;
   }
-  .hero h1 {
-    font-size: 4.2rem;
-  }
   .project-grid {
     gap: 16px;
   }
@@ -823,7 +818,7 @@ em {
     padding: 48px 0 32px;
   }
   .hero h1 {
-    font-size: clamp(3.3rem, 11vw, 5rem);
+    font-size: clamp(2.3rem, 9.6vw, 4.9rem);
   }
   .hero-intro {
     font-size: 1.02rem;
@@ -970,6 +965,9 @@ em {
   .experience {
     grid-template-columns: 1fr;
     gap: 18px;
+  }
+  .skills-list {
+    grid-template-columns: 1fr;
   }
   .about-layout {
     grid-template-columns: 1fr;
@@ -1460,7 +1458,7 @@ em {
   grid-template-columns: 1fr 1.3fr;
   gap: 32px 64px;
   padding: clamp(24px, 4vw, 48px);
-  margin-bottom: 32px;
+  margin-block: 32px;
   border: 1px solid #c8d5c4;
   border-radius: 6px;
   background: var(--soft);
