@@ -1,13 +1,16 @@
 export const profile = {
   name: 'Hassan Ismail Fawaz',
-  role: 'AI Expert',
+  headline: 'Forward Deployed Engineer',
+  specialization: 'Cloud, Solution & AI Architect',
+  role: 'Forward Deployed AI Engineering Lead',
   organization: 'GOSI',
   organizationUrl: 'https://gosi.gov.sa/',
   location: 'Riyadh, Saudi Arabia',
+  citizenship: 'French citizen',
   email: 'hassanismailfawaz@gmail.com',
   cv: '/cv.pdf',
   description:
-    'AI expert and machine learning researcher working across generative AI, deep learning, and time series. Based in Riyadh, Saudi Arabia.',
+    'Forward Deployed Engineer and Cloud, Solution & AI Architect in Riyadh. I lead enterprise AI delivery from discovery and design to production.',
   links: [
     {
       label: 'Google Scholar',
@@ -62,6 +65,12 @@ export const profile = {
   ],
 };
 
+export const gosiBrain = {
+  name: 'GOSI Brain',
+  url: 'https://my.gov.sa/en/news/678306',
+  usage: '1.4M+ API requests and 28B+ tokens in a 30-day period',
+};
+
 export const product = {
   name: 'GetBetter',
   url: 'https://getbetter.live/',
@@ -71,38 +80,113 @@ export const product = {
     'I created GetBetter to turn Rocket League replay data into actionable coaching. It analyzes key moments in a match, offers feedback on kickoffs, shooting, saves, and recovery, and helps players track their progress.',
 };
 
-export const experience = [
+export const experience: {
+  id: string;
+  company: string;
+  role: string;
+  dates: string;
+  location: string;
+  highlights: string[];
+  url?: string;
+  link?: { label: string; url: string };
+}[] = [
   {
-    company: 'GOSI',
-    role: 'AI Expert',
-    detail:
-      'Bringing advances in generative AI to the General Organization for Social Insurance.',
-    url: 'https://gosi.gov.sa/',
-    current: true,
+    id: 'gosi',
+    company: 'GOSI (General Organization for Social Insurance)',
+    role: profile.role,
+    dates: 'Feb 2025 – Present',
+    location: profile.location,
+    url: profile.organizationUrl,
+    link: { label: 'GOSI Brain announcement', url: gosiBrain.url },
+    highlights: [
+      'Lead the GenAI engineering team delivering GOSI Brain from discovery and solution design through production deployment for an organization of 3,000+ employees.',
+      'Work with business teams to turn operational problems into engineering requirements, prioritize 47 agentic AI use cases, and define the delivery roadmap.',
+      'Build retrieval-augmented generation (RAG) applications and agent workflows on shared microservices. Integrate agents with enterprise systems through APIs and Model Context Protocol (MCP), with secure authentication and access controls.',
+      `Scale GPU inference on Google Cloud using Kubernetes and vLLM. The platform handled ${gosiBrain.usage}.`,
+      'Tune throughput, concurrency, and time to first token. Set AI governance standards for evaluation, observability, and production deployment.',
+    ],
   },
   {
-    company: 'Beyond Limits',
-    role: 'Senior Machine Learning Engineer',
-    detail:
-      'Fine-tuning large language models, benchmarking vector databases, and improving retrieval-augmented generation.',
-    url: 'https://www.beyond.ai/',
-    current: false,
+    id: 'advisory',
+    company: 'Self-employed',
+    role: 'Enterprise AI Solutions & Strategy Advisor',
+    dates: 'Feb 2025 – Present',
+    location: 'Middle East',
+    highlights: [
+      'Advise executives and directors on GenAI adoption and explain technical feasibility, limitations, and architecture trade-offs to business and engineering stakeholders.',
+      'Translate enterprise requirements into solution architectures and implementation roadmaps.',
+      'Design pricing models that account for infrastructure, inference, and deployment costs. Write and review technical proposals and business cases to support funding decisions.',
+    ],
   },
   {
+    id: 'aramco',
+    company: 'Aramco',
+    role: 'Senior Forward Deployed AI Engineer',
+    dates: 'Feb 2024 – Feb 2025',
+    location: 'Al Khobar, Saudi Arabia',
+    highlights: [
+      'Led on-site GenAI delivery for Aramco as part of a Beyond Limits client engagement. Translated requirements into solution designs and deployed applications in Aramco’s environment.',
+      'Built RAG pipelines over enterprise knowledge and benchmarked large language models (LLMs), embedding models, and vector databases for quality and performance.',
+      'Scaled and load-balanced LLM serving, optimized inference, and maintained live applications through LLMOps.',
+      'Built data pipelines for completion and instruction tuning. Adapted embedding models and LLMs with LoRA and ran fine-tuning with Slurm on an on-premises cluster of more than 300 NVIDIA H100 GPUs.',
+    ],
+  },
+  {
+    id: 'ericsson',
     company: 'Ericsson',
-    role: 'Machine Learning Researcher',
-    detail:
-      'Applying artificial intelligence to wireless telecommunication networks.',
+    role: 'Senior Machine Learning Engineer',
+    dates: 'May 2022 – Jan 2024',
+    location: 'Paris, France',
     url: 'https://www.ericsson.com/en',
-    current: false,
+    link: {
+      label: 'Transfer learning research project',
+      url: 'https://github.com/EricssonResearch/UDA-4-TSC',
+    },
+    highlights: [
+      'Scaled a deep learning MLOps platform on AWS-managed Kubernetes. Set up CI/CD for infrastructure as code and reproducible experiments with Docker and Kubeflow.',
+      'Implemented MLflow for experiment tracking and model serving. Built a Kafka-integrated microservice to manage models throughout their lifecycle.',
+      'Led a transfer learning research project, set its roadmap, and scaled experiments on Kubernetes. Reviewed code and mentored PhD students and data scientists.',
+      'Built Spark pipelines to extract and normalize Parquet data for time series clustering and forecasting.',
+    ],
   },
   {
+    id: 'besedo',
     company: 'Besedo',
-    role: 'Machine Learning',
-    detail:
-      'Developing machine learning solutions for automatic content moderation.',
+    role: 'Machine Learning Engineer',
+    dates: 'Oct 2020 – Apr 2022',
+    location: 'Paris, France',
     url: 'https://besedo.com/',
-    current: false,
+    link: { label: 'Hugging Face dataset contributions', url: '#open-source' },
+    highlights: [
+      'Evaluated NLP transformers for text classification in automated content moderation and built microservices for live computer vision inference.',
+      'Monitored production model accuracy and investigated data and concept drift, including shifts in inputs and labels.',
+      'Mentored junior data scientists and linguists and contributed to Hugging Face’s open-source datasets.',
+    ],
+  },
+];
+
+export const earlierExperience = [
+  {
+    role: 'Visiting Machine Learning Researcher',
+    company: 'Monash University',
+    location: 'Melbourne, Australia',
+    dates: 'Nov – Dec 2019',
+    detail:
+      'Applied machine learning to classify time series from satellite imagery.',
+  },
+  {
+    role: 'Deep Learning Lecturer',
+    company: 'Université de Haute-Alsace',
+    location: 'Mulhouse, France',
+    dates: 'Sep 2018 – 2021',
+    detail: 'Taught advanced deep learning at ENSISA.',
+  },
+  {
+    role: 'Software Developer Intern',
+    company: 'Orange Labs',
+    location: 'Nice, France',
+    dates: 'Mar – Sep 2017',
+    detail: 'Built a Java recommendation engine using RDF triples.',
   },
 ];
 
