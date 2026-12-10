@@ -125,7 +125,7 @@ export const experience: {
     dates: 'Feb 2024 – Feb 2025',
     location: 'Al Khobar, Saudi Arabia',
     highlights: [
-      'Led on-site GenAI delivery for Aramco as part of a Beyond Limits client engagement. Translated requirements into solution designs and deployed applications in Aramco’s environment.',
+      'Led on-site GenAI delivery for Aramco. Translated requirements into solution designs and deployed applications in Aramco’s environment.',
       'Built RAG pipelines over enterprise knowledge and benchmarked large language models (LLMs), embedding models, and vector databases for quality and performance.',
       'Scaled and load-balanced LLM serving, optimized inference, and maintained live applications through LLMOps.',
       'Built data pipelines for completion and instruction tuning. Adapted embedding models and LLMs with LoRA and ran fine-tuning with Slurm on an on-premises cluster of more than 300 NVIDIA H100 GPUs.',
