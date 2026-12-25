@@ -8,12 +8,92 @@
     "sha256": "d66038b26f93c3bf2ecd80aa6930908c0cfb35dbc1fd752a4240bd6b33ee07c8"
   },
   {
+    "name": "receptive-field",
+    "arxiv": "1909.04939v3",
+    "page": 7,
+    "figure": 3,
+    "crop": [137, 66, 475, 227],
+    "sha256": "d66038b26f93c3bf2ecd80aa6930908c0cfb35dbc1fd752a4240bd6b33ee07c8"
+  },
+  {
+    "name": "inception-vs-hivecote",
+    "arxiv": "1909.04939v3",
+    "page": 10,
+    "figure": 6,
+    "crop": [160, 67, 451, 296],
+    "sha256": "d66038b26f93c3bf2ecd80aa6930908c0cfb35dbc1fd752a4240bd6b33ee07c8"
+  },
+  {
+    "name": "inception-sits-accuracy",
+    "arxiv": "1909.04939v3",
+    "page": 12,
+    "figure": 9,
+    "crop": [152, 62, 460, 300],
+    "sha256": "d66038b26f93c3bf2ecd80aa6930908c0cfb35dbc1fd752a4240bd6b33ee07c8"
+  },
+  {
     "name": "classifier-comparison",
     "arxiv": "1809.04356v4",
     "page": 22,
     "figure": 7,
     "crop": [115, 67, 497, 150],
     "sha256": "4147882e3b71a4b5b360cbb72da7be65f3c9883c4300b72c6f399049106dfe3d"
+  },
+  {
+    "name": "discriminative-conv",
+    "arxiv": "1809.04356v4",
+    "page": 7,
+    "figure": 2,
+    "crop": [185, 66, 427, 258],
+    "sha256": "4147882e3b71a4b5b360cbb72da7be65f3c9883c4300b72c6f399049106dfe3d"
+  },
+  {
+    "name": "tsc-taxonomy",
+    "arxiv": "1809.04356v4",
+    "page": 11,
+    "figure": 5,
+    "crop": [68, 68, 544, 346],
+    "sha256": "4147882e3b71a4b5b360cbb72da7be65f3c9883c4300b72c6f399049106dfe3d"
+  },
+  {
+    "name": "gunpoint-mds",
+    "arxiv": "1809.04356v4",
+    "page": 35,
+    "figure": 15,
+    "crop": [71, 66, 546, 487],
+    "sha256": "4147882e3b71a4b5b360cbb72da7be65f3c9883c4300b72c6f399049106dfe3d"
+  },
+  {
+    "name": "transfer-loss",
+    "arxiv": "1811.01533v1",
+    "page": 1,
+    "figure": 1,
+    "crop": [312, 263, 562, 464],
+    "sha256": "a9a1a0c0bcc56c1602594a0c55a7a86dcc4435a52b697d58c10ba0f905cbe058"
+  },
+  {
+    "name": "transfer-pipeline",
+    "arxiv": "1811.01533v1",
+    "page": 2,
+    "figure": 2,
+    "crop": [307, 44, 567, 164],
+    "sha256": "a9a1a0c0bcc56c1602594a0c55a7a86dcc4435a52b697d58c10ba0f905cbe058"
+  },
+  {
+    "name": "transfer-aggregated",
+    "arxiv": "1811.01533v1",
+    "page": 7,
+    "figure": 5,
+    "crop": [312, 45, 561, 249],
+    "sha256": "a9a1a0c0bcc56c1602594a0c55a7a86dcc4435a52b697d58c10ba0f905cbe058"
+  },
+  {
+    "name": "transfer-dtw-results",
+    "arxiv": "1811.01533v1",
+    "page": 8,
+    "figure": 6,
+    "crop": [49, 271, 298, 475],
+    "sha256": "a9a1a0c0bcc56c1602594a0c55a7a86dcc4435a52b697d58c10ba0f905cbe058"
   },
   {
     "name": "domain-shifts",

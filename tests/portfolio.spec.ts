@@ -12,7 +12,18 @@ const sourceBib = readFileSync(
 );
 const sourceCount = (sourceBib.match(/^@/gm) || []).length;
 
-for (const route of ['/', '/about/', '/work/', '/publications/']) {
+const routes = [
+  '/',
+  '/about/',
+  '/work/',
+  '/publications/',
+  '/blog/',
+  '/blog/deep-learning-for-time-series-classification-review/',
+  '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
+  '/blog/transfer-learning-for-time-series-classification/',
+];
+
+for (const route of routes) {
   test(`${route} renders accessibly without overflow or browser errors`, async ({
     page,
   }) => {
@@ -68,7 +79,7 @@ test('all local links, images, downloads, and anchors resolve', async ({
   request,
 }) => {
   const paths = new Set<string>();
-  for (const route of ['/', '/about/', '/work/', '/publications/']) {
+  for (const route of routes) {
     await page.goto(route);
     const links = await page
       .locator('a[href^="/"], img[src^="/"]')
@@ -96,7 +107,17 @@ test('all local links, images, downloads, and anchors resolve', async ({
     readFileSync(new URL('../latex/CV-4-Industry/hassan.pdf', import.meta.url)),
   );
   expect((await request.get('/social-card.png')).status()).toBe(200);
-  expect((await request.get('/sitemap.xml')).status()).toBe(200);
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('/blog/');
+  expect(sitemap).toContain(
+    '/blog/deep-learning-for-time-series-classification-review/',
+  );
+  expect(sitemap).toContain(
+    '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
+  );
+  expect(sitemap).toContain(
+    '/blog/transfer-learning-for-time-series-classification/',
+  );
 });
 
 test('core content and navigation work with JavaScript disabled', async ({
@@ -149,6 +170,58 @@ test('research metrics link to the matching paper and unknown counts stay absent
   await expect(page.locator('#IsmailFawaz2018gdr .paper-impact')).toHaveCount(
     0,
   );
+});
+
+test('blog index lists the three most-cited paper posts and cross-links with publications', async ({
+  page,
+}) => {
+  await page.goto('/blog/');
+  await expect(page.locator('.blog-entry')).toHaveCount(3);
+  await page.locator('.blog-entry h2 a').first().click();
+  await expect(page).toHaveURL(
+    /\/blog\/deep-learning-for-time-series-classification-review\/$/,
+  );
+  await expect(page.locator('.paper-ref-card')).toContainText(
+    'Deep learning for time series classification: a review',
+  );
+  await page.locator('.article-bibtex summary').click();
+  await expect(page.locator('.article-bibtex pre')).toContainText(
+    'ismailfawaz2018deep',
+  );
+  await page.goto('/publications/');
+  await expect(
+    page.locator('#ismailfawaz2018deep a[href^="/blog/"]'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('#ismailFawaz2020incpetionTime a[href^="/blog/"]'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('#IsmailFawaz2018transfer a[href^="/blog/"]'),
+  ).toHaveCount(1);
+});
+
+test('all blog paper figures are pure vector SVGs without raster images', async ({
+  page,
+  request,
+}) => {
+  for (const route of [
+    '/blog/',
+    '/blog/deep-learning-for-time-series-classification-review/',
+    '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
+    '/blog/transfer-learning-for-time-series-classification/',
+  ]) {
+    await page.goto(route);
+    const srcs = await page
+      .locator('.blog-entry-figure img, .article-figure img')
+      .evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src') || ''));
+    expect(srcs.length).toBeGreaterThan(0);
+    for (const src of srcs) {
+      expect(src).toMatch(/^\/figures\/.+\.svg$/);
+      const res = await request.get(src);
+      expect(res.status(), src).toBe(200);
+      expect(await res.text(), src).not.toContain('<image');
+    }
+  }
 });
 
 test('Keras authorship and all three Hugging Face integrations have source links', async ({

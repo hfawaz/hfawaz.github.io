@@ -1,0 +1,196 @@
+---
+import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import Layout from '../../layouts/Layout.astro';
+import { getBlogPosts, type EnrichedBlogPost } from '../../data/blog';
+import { checkedDate, impact, number } from '../../data/impact';
+
+export async function getStaticPaths() {
+  const posts = await getBlogPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      otherPosts: posts.filter((item) => item.slug !== post.slug).slice(0, 2),
+    },
+  }));
+}
+
+interface Props {
+  post: EnrichedBlogPost;
+  otherPosts: EnrichedBlogPost[];
+}
+
+const { post, otherPosts } = Astro.props;
+const { Content, headings } = await render(post.entry);
+const tocHeadings = headings.filter((heading) => heading.depth === 2);
+const { title, summary, publishedAt, tags, figure } = post.entry.data;
+const { paper, citations } = post;
+const hasSidebar = tocHeadings.length > 0 || !!paper;
+---
+
+<Layout title={title} description={summary} ogType="article">
+  <div class="wrap">
+    <header class="article-header">
+      <a class="back-link" href="/blog/">
+        <span aria-hidden="true">←</span> All posts
+      </a>
+      <p class="eyebrow">{tags.join(' · ').toUpperCase()}</p>
+      <h1>{title}</h1>
+      <p class="article-summary">{summary}</p>
+      <div class="article-meta">
+        <span>
+          Published{' '}
+          <time datetime={publishedAt}>{checkedDate(publishedAt)}</time>
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{post.readingMinutes} min read</span>
+        {paper && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              Based on {paper.acronym || paper.venue} ({paper.year})
+            </span>
+          </>
+        )}
+      </div>
+    </header>
+
+    <div
+      class:list={[
+        'about-layout',
+        'blog-article-layout',
+        { 'no-sidebar': !hasSidebar },
+      ]}
+    >
+      {hasSidebar && (
+        <aside class="about-sidebar blog-sidebar">
+          {tocHeadings.length > 0 && (
+            <div class="sidebar-block">
+              <p class="eyebrow">ON THIS PAGE</p>
+              <nav aria-label="Article sections">
+                {tocHeadings.map((heading) => (
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                ))}
+              </nav>
+            </div>
+          )}
+          {paper && (
+            <div class="paper-ref-card">
+              <p class="eyebrow">BASED ON THE PAPER</p>
+              <p class="paper-ref-title">{paper.title}</p>
+              <p class="paper-ref-venue">
+                {paper.venue}, {paper.year}
+              </p>
+              {citations && (
+                <a
+                  class="paper-ref-citations icon-link"
+                  href={citations.url}
+                  title={`Google Scholar · checked ${checkedDate(impact.scholar.checkedAt)}`}
+                >
+                  <Icon name="scholar" />
+                  <strong>{number(citations.count)}</strong> citations{' '}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              <div class="paper-ref-links">
+                {paper.pdf && (
+                  <a class="icon-link" href={paper.pdf}>
+                    <Icon name="pdf" /> Paper PDF{' '}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {paper.code && (
+                  <a class="icon-link" href={paper.code}>
+                    <Icon name="code" /> Source code{' '}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                <a class="icon-link" href={`/publications/#${paper.id}`}>
+                  <Icon name="publications" /> Publication entry{' '}
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          )}
+        </aside>
+      )}
+
+      <article class="prose blog-prose">
+        {figure && (
+          <figure class="article-figure">
+            <div class="article-figure-frame">
+              <img
+                src={figure.src}
+                width={figure.width}
+                height={figure.height}
+                alt={figure.alt}
+              />
+            </div>
+            <figcaption>
+              {figure.pdf ? (
+                <a href={figure.pdf}>
+                  {figure.caption} <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                figure.caption
+              )}
+            </figcaption>
+          </figure>
+        )}
+
+        <Content />
+
+        {paper && (
+          <section class="article-bibtex" aria-labelledby="cite-paper-title">
+            <h2 id="cite-paper-title">Cite the original paper</h2>
+            <p class="article-bibtex-authors">{paper.authors}</p>
+            <details>
+              <summary>Show BibTeX</summary>
+              <pre><code>{paper.bibtex}</code></pre>
+            </details>
+          </section>
+        )}
+      </article>
+    </div>
+
+    {otherPosts.length > 0 && (
+      <section class="section more-posts" aria-labelledby="more-posts-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CONTINUE READING</p>
+            <h2 id="more-posts-title">More from the blog.</h2>
+          </div>
+          <a class="text-link" href="/blog/">
+            All posts <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="more-posts-grid">
+          {otherPosts.map((other) => (
+            <article class="blog-card">
+              <div class="blog-card-body">
+                <p class="eyebrow">
+                  {other.entry.data.tags.slice(0, 2).join(' · ').toUpperCase()}
+                </p>
+                <h3>
+                  <a href={other.href}>{other.entry.data.title}</a>
+                </h3>
+                <p>{other.entry.data.summary}</p>
+                <div class="blog-card-footer">
+                  <span>
+                    {other.readingMinutes} min read
+                    {other.citations &&
+                      ` · ${number(other.citations.count)} citations`}
+                  </span>
+                  <a class="text-link" href={other.href}>
+                    Read post <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>
