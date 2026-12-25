@@ -2,12 +2,14 @@
 import Icon from './Icon.astro';
 import type { publications } from '../data/publications';
 import { paperImpact, number, checkedDate, impact } from '../data/impact';
+import { getPostByPaperId } from '../data/blog';
 interface Props {
   paper: (typeof publications)[number];
   compact?: boolean;
 }
 const { paper, compact = false } = Astro.props;
 const citation = paperImpact(paper.id);
+const blogPost = (await getPostByPaperId()).get(paper.id);
 ---
 
 <article
@@ -42,6 +44,15 @@ const citation = paperImpact(paper.id);
           aria-label={`Code: ${paper.title}`}
         >
           <Icon name="code" /> Code <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {blogPost && (
+        <a
+          class="icon-link"
+          href={blogPost.href}
+          aria-label={`Blog post: ${paper.title}`}
+        >
+          <Icon name="blog" /> Blog post <span aria-hidden="true">→</span>
         </a>
       )}
       {!compact && (

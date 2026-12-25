@@ -60,6 +60,7 @@ It is unrelated to the `getbetter` environment.
 | Role, contact, profile links, experience, projects        | `src/data/profile.ts`      |
 | Publication source (including PDFs and code links)        | `references.bib`           |
 | Featured publication IDs                                  | `src/data/publications.ts` |
+| Blog posts (Markdown; `paperId` & `figure` optional)      | `src/content/blog/*.md`    |
 | Teaching, awards, visits, grants, certifications, service | `src/data/academic.json`   |
 | Biography                                                 | `src/pages/about.astro`    |
 | Homepage copy                                             | `src/pages/index.astro`    |

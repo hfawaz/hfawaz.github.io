@@ -10,8 +10,13 @@ import portrait from '../assets/portrait.png';
 interface Props {
   title?: string;
   description?: string;
+  ogType?: 'website' | 'article';
 }
-const { title, description = profile.description } = Astro.props;
+const {
+  title,
+  description = profile.description,
+  ogType = 'website',
+} = Astro.props;
 const pageTitle = title
   ? `${title} · ${profile.name}`
   : `${profile.name} · ${profile.headline}`;
@@ -20,6 +25,7 @@ const navigation = [
   { label: 'Work', href: '/work/', icon: 'work' },
   { label: 'About', href: '/about/', icon: 'about' },
   { label: 'Publications', href: '/publications/', icon: 'publications' },
+  { label: 'Blog', href: '/blog/', icon: 'blog' },
 ] as const;
 ---
 
@@ -32,7 +38,7 @@ const navigation = [
     <meta name="theme-color" content="#f7f7f2" />
     <link rel="icon" type="image/svg+xml" href="/favicon-portrait.svg" />
     <link rel="canonical" href={canonical} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -67,7 +73,9 @@ const navigation = [
           <a
             class="icon-link"
             href={href}
-            aria-current={Astro.url.pathname === href ? 'page' : undefined}
+            aria-current={
+              Astro.url.pathname.startsWith(href) ? 'page' : undefined
+            }
           >
             <Icon name={icon} />
             {label}
