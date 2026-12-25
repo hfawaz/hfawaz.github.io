@@ -78,9 +78,22 @@
 
 \addbibresource{../../references.bib}
 
+\DeclareBibliographyCategory{selected}
+\addtocategory{selected}{%
+  Ismail-Fawaz2025DeepUnsupervised,%
+  Pialla2023Timeseriesadversarial,%
+  Ismail-Fawaz2023ShapeDBAGeneratingEffective,%
+  pialla2022smooth,%
+  ismailFawaz2020incpetionTime,%
+  ismailfawaz2019accurate,%
+  ismailfawaz2018deep,%
+  IsmailFawaz2018evaluating,%
+  IsmailFawaz2018transfer%
+}
+
 \begin{document}
 \name{Hassan ISMAIL FAWAZ}
-\tagline{Forward Deployed Engineer\\Cloud, Solution \& AI Architect | PhD in Artificial Intelligence}
+\tagline{Founder \& Forward Deployed Engineering Lead\\Cloud, Solution \& AI Architect | PhD in Artificial Intelligence}
 % Cropped to square from https://en.wikipedia.org/wiki/Marissa_Mayer#/media/File:Marissa_Mayer_May_2014_(cropped).jpg, CC-BY 2.0
 \photo{2.7cm}{photo.png}
 \newcommand{\cvcontact}[2]{\mbox{#1\hspace{0.5em}#2}}
@@ -118,8 +131,21 @@
     \item Work with business teams to turn operational problems into engineering requirements, prioritize a portfolio of \textbf{47 agentic AI use cases}, and define the delivery roadmap.
     \item Build RAG applications and agentic workflows on shared microservices that teams can adapt across business use cases.
     \item Integrate agents with enterprise systems through APIs and Model Context Protocol (MCP), with secure authentication and access controls.
-    \item Scale GPU inference on Google Cloud using Kubernetes and vLLM. The platform handled \textbf{1.4M+ API requests} and \textbf{28B+ tokens} in a 30-day period.
-    \item Tune throughput, concurrency, and time to first token. Set AI governance standards for evaluation, observability, and production deployment.
+    \item Scale GPU inference on Google Cloud using Kubernetes and vLLM. The platform handled \textbf{1.4M+ API requests} and \textbf{28B+ tokens} monthly.
+    \item Tune throughput, concurrency, and time to first token; set AI governance for evaluation, observability, and deployment.
+\end{itemize}
+
+\divider
+
+\cvevent{Founder \& Technical Lead}
+  {GetBetter (\href{https://getbetter.live}{getbetter.live})}{Nov 2025 -- Present}{Riyadh, Saudi Arabia}
+
+\begin{itemize}
+    \item Founded and launched \href{https://getbetter.live}{getbetter.live}, an AI esports coaching SaaS turning Rocket League replay telemetry into free skill metrics, 3D playback, and paid coaching.
+    \item Mastered agentic coding via custom skills (worktrees, Chromium MCP) where agents watch gameplay videos and 3D playback to build visual ground-truth datasets and measure detector precision/recall beyond unit tests.
+    \item Architected an evidence-first AI engine pairing deterministic telemetry analysis with parallel specialized Gemini coaches, strict output validation, and voice narration.
+    \item Built the full stack and growth loops: FastAPI/PostgreSQL, React/Three.js 3D viewer, Windows auto-uploader, Stripe/PayPal credit checkout, referrals, PostHog, and email campaigns.
+    \item Deployed on GCP (Cloud Run, Cloud SQL, GCS) with GitHub Actions CI/CD, Alembic migrations, and \textbf{2,700+ tests}.
 \end{itemize}
 
 \divider
@@ -127,13 +153,15 @@
 \cvevent{Enterprise AI Solutions \& Strategy Advisor}{Self-Employed}{Feb 2025 -- Present}{Middle East}
 
 \begin{itemize}
-    \item Coach executives and directors on GenAI capabilities and adoption. Explain technical feasibility, limitations, and architecture trade-offs to business and engineering stakeholders.
+    \item Advise executives and directors on GenAI adoption, technical feasibility, limitations, and architecture trade-offs.
     \item Translate enterprise requirements into solution architectures and implementation roadmaps.
     \item Design pricing models for custom AI solutions that account for infrastructure, inference, and deployment costs.
     \item Write and review technical proposals and business cases to support funding decisions and stakeholder buy-in.
 \end{itemize}
 
-\divider
+\clearpage
+
+\cvsection{Experience continued}
 
 \cvevent{Senior Forward Deployed AI Engineer}
   {Aramco}{Feb 2024 -- Feb 2025}{Al Khobar, Saudi Arabia}
@@ -146,9 +174,7 @@
     \item Ran fine-tuning workloads with Slurm on an on-premises cluster of more than \textbf{300 NVIDIA H100 GPUs}.
 \end{itemize}
 
-\clearpage
-
-\cvsection{Experience continued}
+\divider
 
 \cvevent{Senior Machine Learning Engineer}{Ericsson}{May 2022 -- Jan 2024}{Paris, France}
 \begin{itemize}
@@ -179,9 +205,6 @@
 %{Creating a WordPress website that can be found \href{http://www.mradmcc.com/home/}{here}.}
 %
 %\divider
-
-\cvsection{Publications}
-\printbibliography[heading=pubtype,title={\printinfo{\faFileTextO}{Journal Articles}}, type=article]
 
 
 

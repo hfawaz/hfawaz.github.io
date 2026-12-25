@@ -871,6 +871,11 @@
   </bcf:datafieldset>
   <!-- SOURCEMAP -->
   <bcf:sourcemap>
+    <bcf:maps datatype="bibtex" level="user">
+      <bcf:map map_foreach="journal,journaltitle,booktitle">
+        <bcf:map_step map_field_source="$MAPLOOP" map_match="(\S+)\s+(\S+)$" map_replace="\\mbox\{$1\x20$2\}"/>
+      </bcf:map>
+    </bcf:maps>
     <bcf:maps datatype="bibtex" level="driver">
       <bcf:map>
         <bcf:map_step map_field_set="day" map_null="1"/>

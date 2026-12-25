@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 23.4) (preloaded format=pdflatex 2023.5.2)  10 OCT 2025 12:11
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 23.4) (preloaded format=pdflatex 2023.5.2)  25 DEC 2026 12:52
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1428,12 +1428,12 @@ Package biblatex Warning: Load 'inputenc' before biblatex.
 \@quotelevel=\count432
 \@quotereset=\count433
 LaTeX Font Info:    Trying to load font information for T1+lato-TLF on input li
-ne 71.
+ne 94.
 (C:\Users\Hassan\AppData\Local\Programs\MiKTeX\tex/latex/lato\t1lato-tlf.fd
 File: T1lato-TLF.fd 2019/06/24 Font definitions for T1/lato-TLF.
 )
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
-(Font)              scaled to size 10.0pt on input line 71.
+(Font)              scaled to size 10.0pt on input line 94.
 
 (C:\Users\Hassan\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pd
 ftex.def
@@ -1443,24 +1443,24 @@ File: l3backend-pdftex.def 2023-04-19 L3 backend support: PDF output (pdfTeX)
 ) (hassan.aux)
 \openout1 = `hassan.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 71.
-LaTeX Font Info:    ... okay on input line 71.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 94.
+LaTeX Font Info:    ... okay on input line 94.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -1545,43 +1545,40 @@ Package biblatex Info: Automatic encoding selection.
 Package biblatex Info: Trying to load bibliographic data...
 Package biblatex Info: ... file 'hassan.bbl' found.
 (hassan.bbl)
-Package biblatex Info: Reference section=0 on input line 71.
-Package biblatex Info: Reference segment=0 on input line 71.
+Package biblatex Info: Reference section=0 on input line 94.
+Package biblatex Info: Reference segment=0 on input line 94.
 \c@mv@tabular=\count441
 \c@mv@boldtabular=\count442
-Package hyperref Info: Link coloring ON on input line 71.
+Package hyperref Info: Link coloring ON on input line 94.
  (hassan.out) (hassan.out)
 \@outlinefile=\write5
 \openout5 = `hassan.out'.
 
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
-(Font)              scaled to size 24.88pt on input line 96.
+(Font)              scaled to size 24.88pt on input line 117.
 LaTeX Font Info:    Font shape `T1/lato-TLF/b/n' will be
-(Font)              scaled to size 24.88pt on input line 96.
+(Font)              scaled to size 24.88pt on input line 117.
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
-(Font)              scaled to size 12.0pt on input line 96.
+(Font)              scaled to size 12.0pt on input line 117.
 LaTeX Font Info:    Font shape `T1/lato-TLF/b/n' will be
-(Font)              scaled to size 12.0pt on input line 96.
+(Font)              scaled to size 12.0pt on input line 117.
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
-(Font)              scaled to size 8.0pt on input line 96.
+(Font)              scaled to size 8.0pt on input line 117.
 LaTeX Font Info:    Font shape `T1/lato-TLF/b/n' will be
-(Font)              scaled to size 8.0pt on input line 96.
-LaTeX Font Info:    Trying to load font information for U+fontawesomeone on inp
-ut line 96.
-
-(C:\Users\Hassan\AppData\Local\Programs\MiKTeX\tex/latex/fontawesome\ufontaweso
-meone.fd
-File: ufontawesomeone.fd 2016/05/22 Font definitions for U/fontawesomeone.
-)
+(Font)              scaled to size 8.0pt on input line 117.
 LaTeX Font Info:    Trying to load font information for U+fontawesometwo on inp
-ut line 96.
+ut line 117.
 
 (C:\Users\Hassan\AppData\Local\Programs\MiKTeX\tex/latex/fontawesome\ufontaweso
 metwo.fd
 File: ufontawesometwo.fd 2016/05/22 Font definitions for U/fontawesometwo.
 )
+
+LaTeX Font Warning: Font shape `U/fontawesometwo/b/n' undefined
+(Font)              using `U/fontawesometwo/m/n' instead on input line 117.
+
 LaTeX Font Info:    Trying to load font information for U+fontawesomethree on i
-nput line 96.
+nput line 117.
 
 (C:\Users\Hassan\AppData\Local\Programs\MiKTeX\tex/latex/fontawesome\ufontaweso
 methree.fd
@@ -1589,20 +1586,27 @@ File: ufontawesomethree.fd 2016/05/22 Font definitions for U/fontawesomethree.
 )
 
 LaTeX Font Warning: Font shape `U/fontawesomethree/b/n' undefined
-(Font)              using `U/fontawesomethree/m/n' instead on input line 96.
+(Font)              using `U/fontawesomethree/m/n' instead on input line 117.
 
+LaTeX Font Info:    Trying to load font information for U+fontawesomeone on inp
+ut line 117.
+
+(C:\Users\Hassan\AppData\Local\Programs\MiKTeX\tex/latex/fontawesome\ufontaweso
+meone.fd
+File: ufontawesomeone.fd 2016/05/22 Font definitions for U/fontawesomeone.
+)
 
 LaTeX Font Warning: Font shape `U/fontawesomeone/b/n' undefined
-(Font)              using `U/fontawesomeone/m/n' instead on input line 96.
+(Font)              using `U/fontawesomeone/m/n' instead on input line 117.
 
 LaTeX Font Info:    External font `cmex7' loaded for size
-(Font)              <7> on input line 96.
+(Font)              <7> on input line 117.
 LaTeX Font Info:    External font `cmex7' loaded for size
-(Font)              <5> on input line 96.
+(Font)              <5> on input line 117.
 <photo.png, id=8, 701.62125pt x 692.5875pt>
 File: photo.png Graphic file (type png)
 <use photo.png>
-Package pdftex.def Info: photo.png  used on input line 96.
+Package pdftex.def Info: photo.png  used on input line 117.
 (pdftex.def)             Requested size: 701.61952pt x 692.5858pt.
 (page1sidebar.tex
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
@@ -1624,212 +1628,201 @@ LaTeX Font Info:    Font shape `TS1/lato-TLF/m/n' will be
 LaTeX Font Info:    Font shape `T1/lato-TLF/b/n' will be
 (Font)              scaled to size 9.0pt on input line 7.
 LaTeX Font Info:    Font shape `T1/lato-TLF/b/it' will be
-(Font)              scaled to size 9.0pt on input line 9.
+(Font)              scaled to size 9.0pt on input line 7.
 )
+Overfull \hbox (6.03157pt too wide) in paragraph at lines 145--146
+[]\T1/lato-TLF/m/n/9 Mastered agen-tic cod-ing via cus-tom skills (work-trees, 
+Chromium 
+ []
+
+
+Overfull \hbox (0.91061pt too wide) in paragraph at lines 147--148
+\T1/lato-TLF/m/n/9 act/Three.js 3D viewer, Win-dows auto-uploader, Stripe/PayPa
+l 
+ []
+
 [1
 
 {C:/Users/Hassan/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/Has
 san/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lato/a_cl4kdn.enc}{C:/Users/H
-assan/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/fontawesome/fontawesomeone.
+assan/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/fontawesome/fontawesometwo.
 enc}{C:/Users/Hassan/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/fontawesome/
-fontawesometwo.enc}{C:/Users/Hassan/AppData/Local/Programs/MiKTeX/fonts/enc/dvi
-ps/fontawesome/fontawesomethree.enc}{C:/Users/Hassan/AppData/Local/Programs/MiK
+fontawesomethree.enc}{C:/Users/Hassan/AppData/Local/Programs/MiKTeX/fonts/enc/d
+vips/fontawesome/fontawesomeone.enc}{C:/Users/Hassan/AppData/Local/Programs/MiK
 TeX/fonts/enc/dvips/lato/a_rt66h3.enc} <./photo.png>] (page2sidebar.tex
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/it' will be
-(Font)              scaled to size 10.0pt on input line 25.
+(Font)              scaled to size 10.0pt on input line 24.
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-[][][][]\T1/lato-TLF/m/n/10 Ismail Fawaz, Has-san, Ganesh Del Grosso, et al.
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+[][][][]\T1/lato-TLF/m/n/10 Ismail Fawaz, Has-san, Ganesh Del Grosso, et
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 (2025). ``Deep un-su-per-vised do-main adap-ta-tion
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 al. (2025). ``Deep un-su-per-vised do-main adap-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 for time se-ries clas-si-fi-ca-tion: a bench-mark: HI
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 ta-tion for time se-ries clas-si-fi-ca-tion: a bench-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 Fawaz et al.'' In: \T1/lato-TLF/m/it/10 Data Min-ing and Kn
-owl-edge Dis-
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 mark: HI Fawaz et al.'' In: \T1/lato-TLF/m/it/10 Data Min-i
+ng and
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 [][][][]\T1/lato-TLF/m/n/10 Ismail-Fawaz, A. et al. (2023). ``ShapeDBA:
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/n/10 Gen-er-at-ing Ef-fec-tive Time Se-ries Pro-to-types
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/n/10 us-ing ShapeDTW Barycen-ter Av-er-ag-ing''. In:
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/it/10 ECML/PKDD Work-shop on Ad-vanced An-a-lyt-ics and
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+[][][][]\T1/lato-TLF/m/n/10 Pialla, G. et al. (2023). ``Time se-ries ad-ver-sar
+-ial
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 at-tacks: an in-ves-ti-ga-tion of smooth per-tur-ba-tions
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 and de-fense ap-proaches''. In: \T1/lato-TLF/m/it/10 In-ter
+-na-tional Jour-nal
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 [][][][]\T1/lato-TLF/m/n/10 Pialla, Gau-tier et al. (2022). ``Smooth Per-tur-ba
 -
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/n/10 tions for Time Se-ries Ad-ver-sar-ial At-tacks''. In:
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/it/10 Pacific-Asia Con-fer-ence on Knowl-edge Dis-cov-ery
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-[][][][]\T1/lato-TLF/m/n/10 Mathis, Flo-rian, Has-san Is-mail Fawaz, and Mo-
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+[][][][]\T1/lato-TLF/m/n/10 Ismail Fawaz, Has-san, Ben-jamin Lu-cas, et al.
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 hamed Khamis (2020). ``Knowledge-driven Bio-
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 (2020). ``In-cep-tion-Time: Find-ing AlexNet for
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 met-ric Au-then-ti-ca-tion in Vir-tual Re-al-ity''. In: \T1
-/lato-TLF/m/it/10 Ex-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/it/10 tended Ab-stracts of the 2020 CHI Con-fer-ence on
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/it/10 Hu-man Fac-tors in Com-put-ing Sys-tems Ex-tended
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-[][][][]\T1/lato-TLF/m/n/10 Rakhshani, Ho-j-jat et al. (2020). ``Neu-ral ar-chi
--tec-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 ture search for time se-ries clas-si-fi-ca-tion''. In: \T1/
-lato-TLF/m/it/10 IEEE
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-[][][][]\T1/lato-TLF/m/n/10 Ismail Fawaz, Has-san, Ger-main Forestier,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 Jonathan We-ber, Lhas-sane Idoumghar, et al.
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 (2019b). ``Ad-ver-sar-ial At-tacks on Deep Neu-ral
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 Net-works for Time Se-ries Clas-si-fi-ca-tion''. In: \T1/la
-to-TLF/m/it/10 IEEE
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-[][][][][]\T1/lato-TLF/m/n/10 (2019f). ``Deep Neu-ral Net-work En-sem-bles for
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/n/10 Time Se-ries Clas-si-fi-ca-tion''. In: \T1/lato-TLF/m/it/10
- IEEE In-ter-na-tional
+ Data Min-ing and
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 [][][][]\T1/lato-TLF/m/n/10 Ismail Fawaz, Has-san, Ger-main Forestier,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 Jonathan We-ber, François Pe-tit-jean, et al. (2019).
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 ``Au-to-matic align-ment of sur-gi-cal videos us-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 ing kine-matic data''. In: \T1/lato-TLF/m/it/10 Ar-ti-fi-ci
-al In-tel-li-gence in
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-[][][][]\T1/lato-TLF/m/n/10 Ismail Fawaz, Has-san, Ger-main Forestier,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/n/10 Jonathan We-ber, Lhas-sane Idoumghar, et al.
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/n/10 (2018b). ``Eval-u-at-ing sur-gi-cal skills from kine-
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 (2019a). ``Ac-cu-rate and in-ter-pretable eval-u-a-tion
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 of sur-gi-cal skills from kine-matic data us-ing fully
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 con-vo-lu-tional neu-ral net-works''. In: \T1/lato-TLF/m/it
+/10 In-ter-na-tional
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/it/10 Jour-nal of Com-puter As-sisted Ra-di-ol-ogy []
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+[][][][][]\T1/lato-TLF/m/n/10 (2019e). ``Deep learn-ing for time se-ries
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/n/10 clas-si-fi-ca-tion: a re-view''. In: \T1/lato-TLF/m/it/10 D
+ata Min-ing and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+[][][][][]\T1/lato-TLF/m/n/10 (2018b). ``Eval-u-at-ing sur-gi-cal skills from k
+ine-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/n/10 matic data us-ing con-vo-lu-tional neu-ral net-works''.
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/n/10 In: \T1/lato-TLF/m/it/10 In-ter-na-tional Con-fer-ence On M
 ed-i-cal Im-age
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
-\T1/lato-TLF/m/it/10 Com-put-ing and Com-puter As-sisted In-ter-ven-tion\T1/lat
-o-TLF/m/n/10 ,
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
+\T1/lato-TLF/m/it/10 Com-put-ing and Com-puter []\T1/lato-TLF/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 [][][][][]\T1/lato-TLF/m/n/10 (2018d). ``Trans-fer learn-ing for time se-ries c
 las-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 25--25
+Underfull \hbox (badness 10000) in paragraph at lines 24--24
 \T1/lato-TLF/m/n/10 si-fi-ca-tion''. In: \T1/lato-TLF/m/it/10 IEEE In-ter-na-ti
-onal Con-fer-ence on Big
+onal Con-fer-ence on
  []
 
-) [2] (hassan.aux)
+LaTeX Font Info:    Font shape `T1/lato-TLF/m/it' will be
+(Font)              scaled to size 8.0pt on input line 26.
+) [2
+
+] (hassan.aux)
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
@@ -1840,22 +1833,22 @@ Package logreq Info: Writing requests to 'hassan.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 33656 strings out of 476315
- 681049 string characters out of 5786725
- 1902068 words of memory out of 5000000
- 53579 multiletter control sequences out of 15000+600000
- 826962 words of font info for 66 fonts, out of 8000000 for 9000
+ 33648 strings out of 476315
+ 680556 string characters out of 5786725
+ 1900068 words of memory out of 5000000
+ 53576 multiletter control sequences out of 15000+600000
+ 850018 words of font info for 69 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 125i,8n,120p,1153b,1649s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 125i,8n,120p,1153b,1334s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/Hassan/AppData/Local/Programs/MiKTeX/fonts/type1/public/fontawesome
 /FontAwesome.pfb><C:/Users/Hassan/AppData/Local/Programs/MiKTeX/fonts/type1/typ
 oland/lato/Lato-Bold.pfb><C:/Users/Hassan/AppData/Local/Programs/MiKTeX/fonts/t
 ype1/typoland/lato/Lato-BoldItalic.pfb><C:/Users/Hassan/AppData/Local/Programs/
 MiKTeX/fonts/type1/typoland/lato/Lato-Italic.pfb><C:/Users/Hassan/AppData/Local
 /Programs/MiKTeX/fonts/type1/typoland/lato/Lato-Regular.pfb>
-Output written on hassan.pdf (2 pages, 1007984 bytes).
+Output written on hassan.pdf (2 pages, 1012283 bytes).
 PDF statistics:
- 88 PDF objects out of 1000 (max. 8388607)
- 18 named destinations out of 1000 (max. 500000)
+ 87 PDF objects out of 1000 (max. 8388607)
+ 12 named destinations out of 1000 (max. 500000)
  18 words of extra memory for PDF output out of 10000 (max. 10000000)
 

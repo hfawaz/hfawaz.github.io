@@ -1,6 +1,6 @@
 export const profile = {
   name: 'Hassan Ismail Fawaz',
-  headline: 'Forward Deployed Engineer',
+  headline: 'Founder & Forward Deployed Engineering Lead',
   specialization: 'Cloud, Solution & AI Architect',
   role: 'Forward Deployed AI Engineering Lead',
   organization: 'GOSI',
@@ -10,7 +10,7 @@ export const profile = {
   email: 'hassanismailfawaz@gmail.com',
   cv: '/cv.pdf',
   description:
-    'Forward Deployed Engineer and Cloud, Solution & AI Architect in Riyadh. I lead enterprise AI delivery from discovery and design to production.',
+    'Founder of GetBetter and Forward Deployed AI Engineering Lead in Riyadh. I build AI products from zero to one and lead enterprise AI delivery from discovery to production.',
   links: [
     {
       label: 'Google Scholar',
@@ -68,16 +68,16 @@ export const profile = {
 export const gosiBrain = {
   name: 'GOSI Brain',
   url: 'https://my.gov.sa/en/news/678306',
-  usage: '1.4M+ API requests and 28B+ tokens in a 30-day period',
+  usage: '1.4M+ API requests and 28B+ tokens monthly',
 };
 
 export const product = {
   name: 'GetBetter',
   url: 'https://getbetter.live/',
-  role: 'Creator',
-  tagline: 'AI coaching for Rocket League.',
+  role: 'Founder & Technical Lead',
+  tagline: 'AI esports coaching for Rocket League.',
   description:
-    'I created GetBetter to turn Rocket League replay data into actionable coaching. It analyzes key moments in a match, offers feedback on kickoffs, shooting, saves, and recovery, and helps players track their progress.',
+    'I founded GetBetter to turn Unreal Engine Rocket League replay telemetry into free deterministic skill metrics, interactive 3D playback, and evidence-grounded AI coaching across kickoffs, shooting, goalkeeping, challenges, recovery, and positioning—paired with a Windows desktop auto-uploader and 6-skill progress dashboard.',
 };
 
 export const experience: {
@@ -103,7 +103,23 @@ export const experience: {
       'Work with business teams to turn operational problems into engineering requirements, prioritize 47 agentic AI use cases, and define the delivery roadmap.',
       'Build retrieval-augmented generation (RAG) applications and agent workflows on shared microservices. Integrate agents with enterprise systems through APIs and Model Context Protocol (MCP), with secure authentication and access controls.',
       `Scale GPU inference on Google Cloud using Kubernetes and vLLM. The platform handled ${gosiBrain.usage}.`,
-      'Tune throughput, concurrency, and time to first token. Set AI governance standards for evaluation, observability, and production deployment.',
+      'Tune throughput, concurrency, and time to first token; set AI governance for evaluation, observability, and deployment.',
+    ],
+  },
+  {
+    id: 'getbetter',
+    company: 'GetBetter (getbetter.live)',
+    role: 'Founder & Technical Lead',
+    dates: 'Nov 2025 – Present',
+    location: profile.location,
+    url: product.url,
+    link: { label: 'Visit getbetter.live', url: product.url },
+    highlights: [
+      'Founded and launched getbetter.live, an AI esports coaching SaaS turning Rocket League replay telemetry into free skill metrics, 3D playback, and paid coaching.',
+      'Mastered agentic coding via custom skills (worktrees, Chromium MCP) where agents watch gameplay videos and 3D playback to build visual ground-truth datasets and measure detector precision/recall beyond unit tests.',
+      'Architected an evidence-first AI engine pairing deterministic telemetry analysis with parallel specialized Gemini coaches, strict output validation, and voice narration.',
+      'Built the full stack and growth loops: FastAPI/PostgreSQL, React/Three.js 3D viewer, Windows auto-uploader, Stripe/PayPal credit checkout, referrals, PostHog, and email campaigns.',
+      'Deployed on GCP (Cloud Run, Cloud SQL, GCS) with GitHub Actions CI/CD, Alembic migrations, and 2,700+ tests.',
     ],
   },
   {

@@ -64,7 +64,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Data Mining and Knowledge Discovery}
+      \field{booktitle}{Data Mining and \mbox{Knowledge Discovery}}
       \field{title}{Deep unsupervised domain adaptation for time series classification: a benchmark: HI Fawaz et al.}
       \field{year}{2025}
       \true{nocite}
@@ -141,7 +141,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{ECML/PKDD Workshop on Advanced Analytics and Learning on Temporal Data}
+      \field{booktitle}{ECML/PKDD Workshop on Advanced Analytics and Learning on \mbox{Temporal Data}}
       \field{title}{ShapeDBA: Generating Effective Time Series Prototypes using ShapeDTW Barycenter Averaging}
       \field{year}{2023}
       \true{nocite}
@@ -230,7 +230,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{International Journal of Data Science and Analytics}
+      \field{journaltitle}{International Journal of Data Science \mbox{and Analytics}}
       \field{title}{Time series adversarial attacks: an investigation of smooth perturbations and defense approaches}
       \field{year}{2023}
       \true{nocite}
@@ -319,7 +319,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Pacific-Asia Conference on Knowledge Discovery and Data Mining}
+      \field{booktitle}{Pacific-Asia Conference on Knowledge Discovery and \mbox{Data Mining}}
       \field{title}{Smooth Perturbations for Time Series Adversarial Attacks}
       \field{year}{2022}
       \true{nocite}
@@ -408,7 +408,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Data Mining and Knowledge Discovery}
+      \field{journaltitle}{Data Mining and \mbox{Knowledge Discovery}}
       \field{title}{InceptionTime: Finding AlexNet for Time Series Classification}
       \field{year}{2020}
       \true{nocite}
@@ -455,7 +455,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Extended Abstracts of the 2020 CHI Conference on Human Factors in Computing Systems Extended Abstracts}
+      \field{booktitle}{Extended Abstracts of the 2020 CHI Conference on Human Factors in Computing Systems \mbox{Extended Abstracts}}
       \field{title}{Knowledge-driven Biometric Authentication in Virtual Reality}
       \field{year}{2020}
       \true{nocite}
@@ -532,7 +532,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{IEEE International Joint Conference on Neural Networks}
+      \field{booktitle}{IEEE International Joint Conference on \mbox{Neural Networks}}
       \field{title}{Neural architecture search for time series classification}
       \field{year}{2020}
       \true{nocite}
@@ -593,7 +593,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{International Journal of Computer Assisted Radiology and Surgery}
+      \field{journaltitle}{International Journal of Computer Assisted Radiology \mbox{and Surgery}}
       \field{title}{Accurate and interpretable evaluation of surgical skills from kinematic data using fully convolutional neural networks}
       \field{volume}{14}
       \field{year}{2019}
@@ -657,7 +657,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{IEEE International Joint Conference on Neural Networks}
+      \field{booktitle}{IEEE International Joint Conference on \mbox{Neural Networks}}
       \field{title}{Adversarial Attacks on Deep Neural Networks for Time Series Classification}
       \field{year}{2019}
       \true{nocite}
@@ -718,7 +718,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Journées sur les données temporelles}
+      \field{booktitle}{Journées sur les \mbox{données temporelles}}
       \field{title}{Apprentissage par transfert pour la classification de séries temporelles}
       \field{year}{2019}
       \true{nocite}
@@ -779,7 +779,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Journées Francophones Extraction et Gestion des Connaissances}
+      \field{booktitle}{Journées Francophones Extraction et Gestion \mbox{des Connaissances}}
       \field{title}{Augmentation de données utilisant des données synthétiques pour la classification de séries temporelles par réseaux profonds résiduels}
       \field{year}{2019}
       \true{nocite}
@@ -840,7 +840,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Data Mining and Knowledge Discovery}
+      \field{journaltitle}{Data Mining and \mbox{Knowledge Discovery}}
       \field{title}{Deep learning for time series classification: a review}
       \field{volume}{33}
       \field{year}{2019}
@@ -904,7 +904,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{IEEE International Joint Conference on Neural Networks}
+      \field{booktitle}{IEEE International Joint Conference on \mbox{Neural Networks}}
       \field{title}{Deep Neural Network Ensembles for Time Series Classification}
       \field{year}{2019}
       \true{nocite}
@@ -969,7 +969,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Artificial Intelligence in Medicine}
+      \field{booktitle}{Artificial Intelligence \mbox{in Medicine}}
       \field{title}{Automatic alignment of surgical videos using kinematic data}
       \field{year}{2019}
       \true{nocite}
@@ -1058,7 +1058,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Artificial Intelligence in Medicine}
+      \field{journaltitle}{Artificial Intelligence \mbox{in Medicine}}
       \field{title}{Surgical motion analysis using discriminative interpretable patterns}
       \field{volume}{81}
       \field{year}{2018}
@@ -1122,7 +1122,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{International Workshop on Advanced Analytics and Learning on Temporal Data, ECML/PKDD}
+      \field{booktitle}{International Workshop on Advanced Analytics and Learning on Temporal \mbox{Data, ECML/PKDD}}
       \field{title}{Data augmentation using synthetic data for time series classification with deep residual networks}
       \field{year}{2018}
       \true{nocite}
@@ -1183,7 +1183,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{International Conference On Medical Image Computing and Computer Assisted Intervention}
+      \field{booktitle}{International Conference On Medical Image Computing and Computer \mbox{Assisted Intervention}}
       \field{title}{Evaluating surgical skills from kinematic data using convolutional neural networks}
       \field{year}{2018}
       \true{nocite}
@@ -1246,7 +1246,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Rencontre annuelle MADIC: Sciences des Données et Santé}
+      \field{booktitle}{Rencontre annuelle MADIC: Sciences des Données \mbox{et Santé}}
       \field{title}{Evaluating surgical skills from kinematic data using convolutional neural networks}
       \field{year}{2018}
       \true{nocite}
@@ -1307,7 +1307,7 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{IEEE International Conference on Big Data}
+      \field{booktitle}{IEEE International Conference on \mbox{Big Data}}
       \field{title}{Transfer learning for time series classification}
       \field{year}{2018}
       \true{nocite}
