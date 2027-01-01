@@ -65,7 +65,7 @@ export const profile = {
 };
 
 export const enterprisePlatform = {
-  name: 'On-Prem Local LLM Platform',
+  name: 'Self-Hosted Enterprise LLM Platform',
   usage: '1.4M+ API requests and 28B+ tokens monthly',
 };
 
@@ -95,7 +95,7 @@ export const experience: {
     dates: 'Feb 2025 – Present',
     location: profile.location,
     highlights: [
-      'Lead the GenAI engineering team delivering an on-prem local LLM platform from discovery and solution design through production deployment for an organization of 3,000+ employees.',
+      'Lead the GenAI engineering team delivering a self-hosted enterprise LLM platform from discovery and solution design through production deployment for an organization of 3,000+ employees.',
       'Work with business teams to turn operational problems into engineering requirements, prioritize 47 agentic AI use cases, and define the delivery roadmap.',
       'Build retrieval-augmented generation (RAG) applications and agent workflows on shared microservices. Integrate agents with enterprise systems through APIs and Model Context Protocol (MCP), with secure authentication and access controls.',
       `Scale GPU inference on Google Cloud using Kubernetes and vLLM. The platform handled ${enterprisePlatform.usage}.`,

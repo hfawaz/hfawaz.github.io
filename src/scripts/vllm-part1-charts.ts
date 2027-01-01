@@ -37,6 +37,7 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
 function runLoop(
   root: HTMLElement,
   durationMs: number,
+  ariaTitle: string,
   onFrame: (progress: number, paused: boolean) => void,
   staticProgress = 0.85,
 ): { pauseBtn: HTMLButtonElement; setProgress: (p: number) => void } {
@@ -44,44 +45,75 @@ function runLoop(
   let visible = true;
   let elapsed = paused ? staticProgress * durationMs : 0;
   let last = performance.now();
+  let rafId: number | null = null;
 
   const pauseBtn = el('button', 'anim-pause', paused ? 'Play' : 'Pause');
   pauseBtn.type = 'button';
+
+  const syncPauseBtn = () => {
+    pauseBtn.textContent = paused ? 'Play' : 'Pause';
+    pauseBtn.setAttribute('aria-pressed', String(paused));
+    pauseBtn.setAttribute(
+      'aria-label',
+      `${paused ? 'Play' : 'Pause'} "${ariaTitle}" animation`,
+    );
+  };
+  syncPauseBtn();
+
+  function stop(): void {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function step(now: number): void {
+    rafId = null;
+    if (paused || !visible) return;
+    const dt = Math.max(0, Math.min(64, now - last));
+    last = now;
+    elapsed = (elapsed + dt) % durationMs;
+    onFrame(elapsed / durationMs, false);
+    rafId = requestAnimationFrame(step);
+  }
+
+  function syncRunning(): void {
+    if (!paused && visible) {
+      if (rafId === null) {
+        last = performance.now();
+        rafId = requestAnimationFrame(step);
+      }
+    } else {
+      stop();
+    }
+  }
+
   pauseBtn.addEventListener('click', () => {
     paused = !paused;
-    pauseBtn.textContent = paused ? 'Play' : 'Pause';
-    last = performance.now();
+    syncPauseBtn();
     onFrame(elapsed / durationMs, paused);
+    syncRunning();
   });
 
   if (typeof IntersectionObserver !== 'undefined') {
     const io = new IntersectionObserver(
       (entries) => {
         visible = entries[0]?.isIntersecting ?? true;
-        last = performance.now();
+        syncRunning();
       },
       { threshold: 0.08 },
     );
     io.observe(root);
   }
 
-  function step(now: number): void {
-    const dt = Math.max(0, Math.min(64, now - last));
-    last = now;
-    if (!paused && visible) {
-      elapsed = (elapsed + dt) % durationMs;
-      onFrame(elapsed / durationMs, false);
-    }
-    requestAnimationFrame(step);
-  }
-
   onFrame(elapsed / durationMs, paused);
-  requestAnimationFrame(step);
+  syncRunning();
 
   return {
     pauseBtn,
     setProgress: (p: number) => {
       elapsed = (((p % 1) + 1) % 1) * durationMs;
+      last = performance.now();
       onFrame(elapsed / durationMs, paused);
     },
   };
@@ -206,12 +238,17 @@ function mountHeroLoop(stage: HTMLElement): void {
   const ctrl = runLoop(
     stage,
     9000,
+    'Why Throughput Lies',
     (progress, isPaused) => {
       const idx = Math.max(0, Math.min(2, Math.floor(progress * 3)));
       const local = progress * 3 - idx;
       const st = HERO_STAGES[idx];
 
-      pillBtns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
+      pillBtns.forEach((b, i) => {
+        const active = i === idx;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       tpNum.textContent = st.tp;
       tpTag.textContent = st.tpTag;
       tpFill.style.width = `${st.tpPct}%`;
@@ -448,6 +485,7 @@ function mountVllmBatching(stage: HTMLElement): void {
   const ctrl = runLoop(
     stage,
     7200,
+    'How vLLM Serves Multiple Users at Once',
     (p) => {
       // Sweep 0..10s over first 82%, hold final frame for 18%
       const sec = Math.min(10, (p / 0.82) * 10);
@@ -520,7 +558,7 @@ interface ProdReq {
 }
 
 function buildTenMinTraffic(): ProdReq[] {
-  const rng = mulberry32(202701);
+  const rng = mulberry32(202703);
   const items: ProdReq[] = [];
   const rate = 0.552;
   let t = 0.8;
@@ -529,11 +567,11 @@ function buildTenMinTraffic(): ProdReq[] {
     if (t >= 600) break;
     const isLong = rng() < 0.302;
     const inTok = isLong
-      ? Math.round(33000 + Math.pow(rng(), 1.35) * 185000)
-      : Math.round(250 + Math.pow(rng(), 1.9) * 18000);
+      ? Math.round(36000 + Math.pow(rng(), 1.15) * 184000)
+      : Math.round(220 + Math.pow(rng(), 3.2) * 16000);
     const outTok = isLong
-      ? Math.round(120 + rng() * 900)
-      : Math.round(300 + Math.pow(rng(), 1.3) * 1900);
+      ? Math.round(200 + rng() * 980)
+      : Math.round(260 + Math.pow(rng(), 1.4) * 1550);
     items.push({ t, inTok, outTok, isLong });
   }
   return items;
@@ -692,61 +730,91 @@ function mountTrafficShape(stage: HTMLElement): void {
   const progFill = el('div', 'anim-progress-fill');
   progTrack.append(progFill);
 
+  const setBar = (
+    pair: { s: HTMLElement; l: HTMLElement },
+    sv: number,
+    lv: number,
+  ) => {
+    const tot = sv + lv;
+    if (tot === 0) {
+      pair.s.style.width = '0%';
+      pair.s.textContent = '';
+      pair.l.style.width = '0%';
+      pair.l.textContent = '';
+      return;
+    }
+    const sp = Math.round((sv / tot) * 100);
+    const lp = 100 - sp;
+    pair.s.style.width = `${Math.max(5, sp)}%`;
+    pair.s.textContent = `${sp}%`;
+    pair.l.style.width = `${Math.max(5, lp)}%`;
+    pair.l.textContent = `${lp}%`;
+  };
+
+  let shownCount = 0;
+  let sReq = 0;
+  let lReq = 0;
+  let sIn = 0;
+  let lIn = 0;
+  let sOut = 0;
+  let lOut = 0;
+  let lastClockText = '';
+  let lastBarCount = -1;
+
   const ctrl = runLoop(
     stage,
     9500,
+    '10 Minutes of Production Traffic',
     (p) => {
       const simSec = Math.min(600, (p / 0.8) * 600);
       const mins = Math.floor(simSec / 60);
       const secs = Math.floor(simSec % 60);
 
-      let sReq = 0;
-      let lReq = 0;
-      let sIn = 0;
-      let lIn = 0;
-      let sOut = 0;
-      let lOut = 0;
-
-      for (let i = 0; i < requests.length; i += 1) {
-        const r = requests[i];
-        const visible = r.t <= simSec;
-        barEls[i].setAttribute('opacity', visible ? '0.92' : '0');
-        if (visible) {
-          if (r.isLong) {
-            lReq += 1;
-            lIn += r.inTok;
-            lOut += r.outTok;
-          } else {
-            sReq += 1;
-            sIn += r.inTok;
-            sOut += r.outTok;
-          }
+      // Reset incremental cursors cleanly when the loop wraps back to 0.
+      if (shownCount > 0 && simSec < requests[shownCount - 1].t) {
+        for (let i = 0; i < shownCount; i += 1) {
+          barEls[i].setAttribute('opacity', '0');
         }
+        shownCount = 0;
+        sReq = 0;
+        lReq = 0;
+        sIn = 0;
+        lIn = 0;
+        sOut = 0;
+        lOut = 0;
+      }
+
+      while (shownCount < requests.length && requests[shownCount].t <= simSec) {
+        const r = requests[shownCount];
+        barEls[shownCount].setAttribute('opacity', '0.92');
+        if (r.isLong) {
+          lReq += 1;
+          lIn += r.inTok;
+          lOut += r.outTok;
+        } else {
+          sReq += 1;
+          sIn += r.inTok;
+          sOut += r.outTok;
+        }
+        shownCount += 1;
       }
 
       const sx = pad.left + (simSec / 600) * plotW;
       scanLine.setAttribute('x1', sx.toFixed(1));
       scanLine.setAttribute('x2', sx.toFixed(1));
 
-      const totalReq = sReq + lReq;
-      clockBadge.textContent = `${mins}:${String(secs).padStart(2, '0')} / 10:00 · ${totalReq} reqs`;
+      const clockText = `${mins}:${String(secs).padStart(2, '0')} / 10:00 · ${shownCount} reqs`;
+      if (clockText !== lastClockText) {
+        clockBadge.textContent = clockText;
+        lastClockText = clockText;
+      }
 
-      const setBar = (
-        pair: { s: HTMLElement; l: HTMLElement },
-        sv: number,
-        lv: number,
-      ) => {
-        const tot = sv + lv || 1;
-        const sp = Math.round((sv / tot) * 100);
-        const lp = 100 - sp;
-        pair.s.style.width = `${Math.max(5, sp)}%`;
-        pair.s.textContent = `${sp}%`;
-        pair.l.style.width = `${Math.max(5, lp)}%`;
-        pair.l.textContent = `${lp}%`;
-      };
-      setBar(spReq, sReq, lReq);
-      setBar(spOut, sOut, lOut);
-      setBar(spIn, sIn, lIn);
+      if (shownCount !== lastBarCount) {
+        setBar(spReq, sReq, lReq);
+        setBar(spOut, sOut, lOut);
+        setBar(spIn, sIn, lIn);
+        lastBarCount = shownCount;
+      }
 
       progFill.style.width = `${(p * 100).toFixed(1)}%`;
     },
@@ -843,21 +911,39 @@ function mountChunkStallLoop(stage: HTMLElement): void {
   const progFill = el('div', 'anim-progress-fill');
   progTrack.append(progFill);
 
+  const fastText = document.createTextNode('');
+  const fastCursor = el('span', 'stream-cursor');
+  fastBox.append(fastText, fastCursor);
+
+  const slowText = document.createTextNode('');
+  const slowCursor = el('span', 'stream-cursor');
+  slowBox.append(slowText, slowCursor);
+
+  let lastFastCount = -1;
+  let lastSlowCount = -1;
+  let lastBlocking: boolean | null = null;
+  let lastChunkNum = -1;
+
   const ctrl = runLoop(
     stage,
     8000,
+    'How Prefill Chunks Freeze Active Replies',
     (p) => {
       const simMs = p * 8000;
       const fastCount = Math.min(STALL_TOKENS.length, Math.floor(simMs / 24));
-      fastBox.textContent = STALL_TOKENS.slice(0, fastCount).join('');
-      fastBar.style.width = `${Math.round((fastCount / STALL_TOKENS.length) * 100)}%`;
-      if (fastCount < STALL_TOKENS.length) {
-        fastBox.append(el('span', 'stream-cursor'));
-        fastPrev.textContent = 'Request started immediately';
-        fastCurr.textContent = `Streaming word ${fastCount + 1} / ${STALL_TOKENS.length} (12 ms/tok)`;
-      } else {
-        fastPrev.textContent = `Streamed all ${STALL_TOKENS.length} words smoothly`;
-        fastCurr.textContent = 'Finished in 0.6 s ✓';
+      if (fastCount !== lastFastCount) {
+        fastText.nodeValue = STALL_TOKENS.slice(0, fastCount).join('');
+        fastBar.style.width = `${Math.round((fastCount / STALL_TOKENS.length) * 100)}%`;
+        if (fastCount < STALL_TOKENS.length) {
+          fastCursor.style.display = '';
+          fastPrev.textContent = 'Request started immediately';
+          fastCurr.textContent = `Streaming word ${fastCount + 1} / ${STALL_TOKENS.length} (12 ms/tok)`;
+        } else {
+          fastCursor.style.display = 'none';
+          fastPrev.textContent = `Streamed all ${STALL_TOKENS.length} words smoothly`;
+          fastCurr.textContent = 'Finished in 0.6 s ✓';
+        }
+        lastFastCount = fastCount;
       }
 
       // Snappier ~500 ms/token illustrative stall (still 15× worse than 33.3 ms SLO)
@@ -868,32 +954,39 @@ function mountChunkStallLoop(stage: HTMLElement): void {
       );
       const inCycle = (simMs % cycleMs) / cycleMs;
       const blocking = inCycle > 0.18;
-
-      slowBox.textContent = STALL_TOKENS.slice(0, slowCount).join('');
-      slowBox.append(
-        el('span', blocking ? 'stream-cursor is-frozen' : 'stream-cursor'),
-      );
-      chunkFill.style.width = `${(inCycle * 100).toFixed(0)}%`;
       const chunkNum = Math.floor(simMs / cycleMs) + 1;
-      if (blocking) {
-        slowPrev.textContent =
-          slowCount > 0
-            ? `Emitted word #${slowCount} (“${STALL_TOKENS[slowCount - 1].trim()}”)`
-            : 'Request admitted to GPU';
-        slowCurr.textContent = `Stalled — running 4,096-token prefill chunk #${chunkNum}`;
-        slowCurr.className = 'chunk-log-curr is-alert';
-      } else {
-        slowPrev.textContent =
-          chunkNum > 1
-            ? `Finished 4,096-token prefill chunk #${chunkNum - 1}`
-            : 'Request admitted to GPU';
-        slowCurr.textContent =
-          slowCount > 0
-            ? `Emitted 1 word (“${STALL_TOKENS[slowCount - 1].trim()}”) — next chunk starting…`
-            : 'Emitting first word — next chunk starting…';
-        slowCurr.className = 'chunk-log-curr';
+
+      if (slowCount !== lastSlowCount) {
+        slowText.nodeValue = STALL_TOKENS.slice(0, slowCount).join('');
+        lastSlowCount = slowCount;
+      }
+      if (blocking !== lastBlocking || chunkNum !== lastChunkNum) {
+        slowCursor.className = blocking
+          ? 'stream-cursor is-frozen'
+          : 'stream-cursor';
+        if (blocking) {
+          slowPrev.textContent =
+            slowCount > 0
+              ? `Emitted word #${slowCount} (“${STALL_TOKENS[slowCount - 1].trim()}”)`
+              : 'Request admitted to GPU';
+          slowCurr.textContent = `Stalled — running 4,096-token prefill chunk #${chunkNum}`;
+          slowCurr.className = 'chunk-log-curr is-alert';
+        } else {
+          slowPrev.textContent =
+            chunkNum > 1
+              ? `Finished 4,096-token prefill chunk #${chunkNum - 1}`
+              : 'Request admitted to GPU';
+          slowCurr.textContent =
+            slowCount > 0
+              ? `Emitted 1 word (“${STALL_TOKENS[slowCount - 1].trim()}”) — next chunk starting…`
+              : 'Emitting first word — next chunk starting…';
+          slowCurr.className = 'chunk-log-curr';
+        }
+        lastBlocking = blocking;
+        lastChunkNum = chunkNum;
       }
 
+      chunkFill.style.width = `${(inCycle * 100).toFixed(0)}%`;
       progFill.style.width = `${(p * 100).toFixed(1)}%`;
     },
     0.72,

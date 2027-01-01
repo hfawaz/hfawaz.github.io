@@ -1,15 +1,15 @@
 [0] Config.pm:307> INFO - This is Biber 2.19
 [0] Config.pm:310> INFO - Logfile is 'hassan.blg'
-[99] biber:340> INFO - === Fri Jan  1, 2027, 20:52:18
-[120] Biber.pm:419> INFO - Reading 'hassan.bcf'
-[185] Biber.pm:976> INFO - Using all citekeys in bib section 0
-[200] Biber.pm:4419> INFO - Processing section 0
-[216] Biber.pm:4610> INFO - Looking for bibtex file '../../references.bib' for section 0
-[221] bibtex.pm:1713> INFO - LaTeX decoding ...
-[244] bibtex.pm:1519> INFO - Found BibTeX data source '../../references.bib'
-[537] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[538] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
-[538] Biber.pm:4239> INFO - Sorting list 'ydnt/global//global/global' of type 'entry' with template 'ydnt' and locale 'en-US'
-[538] Biber.pm:4245> INFO - No sort tailoring available for locale 'en-US'
-[576] bbl.pm:660> INFO - Writing 'hassan.bbl' with encoding 'UTF-8'
-[600] bbl.pm:763> INFO - Output to hassan.bbl
+[88] biber:340> INFO - === Fri Jan  1, 2027, 21:14:32
+[112] Biber.pm:419> INFO - Reading 'hassan.bcf'
+[165] Biber.pm:976> INFO - Using all citekeys in bib section 0
+[183] Biber.pm:4419> INFO - Processing section 0
+[197] Biber.pm:4610> INFO - Looking for bibtex file '../../references.bib' for section 0
+[201] bibtex.pm:1713> INFO - LaTeX decoding ...
+[223] bibtex.pm:1519> INFO - Found BibTeX data source '../../references.bib'
+[508] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[509] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[509] Biber.pm:4239> INFO - Sorting list 'ydnt/global//global/global' of type 'entry' with template 'ydnt' and locale 'en-US'
+[509] Biber.pm:4245> INFO - No sort tailoring available for locale 'en-US'
+[536] bbl.pm:660> INFO - Writing 'hassan.bbl' with encoding 'UTF-8'
+[561] bbl.pm:763> INFO - Output to hassan.bbl

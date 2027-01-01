@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.7)  1 JAN 2027 20:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.7)  1 JAN 2027 21:14
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1770,7 +1770,7 @@ Here is how much of TeX's memory you used:
 hare/texlive/texmf-dist/fonts/type1/typoland/lato/Lato-BoldItalic.pfb></usr/sha
 re/texlive/texmf-dist/fonts/type1/typoland/lato/Lato-Italic.pfb></usr/share/tex
 live/texmf-dist/fonts/type1/typoland/lato/Lato-Regular.pfb>
-Output written on hassan.pdf (2 pages, 1001375 bytes).
+Output written on hassan.pdf (2 pages, 1001377 bytes).
 PDF statistics:
  88 PDF objects out of 1000 (max. 8388607)
  68 compressed objects within 1 object stream

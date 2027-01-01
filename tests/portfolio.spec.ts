@@ -228,6 +228,28 @@ test('blog index lists posts and cross-links papers and series', async ({
     .evaluateAll((els) => els.map((el) => el.getAttribute('target')));
   expect(internalAnchorTargets.every((target) => target === null)).toBe(true);
   await expect(page.locator('[data-vllm-chart]')).toHaveCount(4);
+  const pauseLabels = await page
+    .locator('.anim-pause')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+  expect(pauseLabels).toHaveLength(4);
+  expect(new Set(pauseLabels).size).toBe(4);
+  const figHeightsBefore = await page
+    .locator('.anim-figure')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+  await page.locator('.anim-stage-pill').nth(2).click();
+  await expect(page.locator('.anim-stage-pill').nth(2)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.waitForTimeout(450);
+  const figHeightsAfter = await page
+    .locator('.anim-figure')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+  figHeightsBefore.forEach((h, i) => {
+    expect(Math.abs(figHeightsAfter[i] - h), `Fig ${i + 1} height drift`).toBe(
+      0,
+    );
+  });
   await page.goto('/blog/');
   await page
     .locator(

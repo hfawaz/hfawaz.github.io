@@ -322,12 +322,6 @@ a.series-footer-slot:hover .series-footer-slot-title {
   background: var(--green);
   width: 0%;
 }
-.anim-caption {
-  margin: 10px 0 0;
-  font-size: 0.76rem;
-  line-height: 1.5;
-  color: #4d5a51;
-}
 
 /* Badges */
 .a-badge {

@@ -36,7 +36,7 @@ Key implementation files for blog posts:
 | Global typography & layout                 | `src/styles/global.css`                                                             |
 | CV source & public PDF                     | `latex/CV-4-Industry/hassan.tex`, `latex/CV-4-Industry/hassan.pdf`, `public/cv.pdf` |
 
-- **Confidentiality:** Refer to the current Riyadh Forward Deployed AI Engineering Lead engagement as **Confidential** and its platform generically (e.g., **on-prem local LLM platform**). Do not reintroduce the organization name or external press links.
+- **Confidentiality:** Refer to the current Riyadh Forward Deployed AI Engineering Lead engagement as **Confidential** and its platform generically (e.g., **self-hosted enterprise LLM platform**). Do not reintroduce the organization name or external press links.
 - **CV synchronization:** After editing `latex/CV-4-Industry/hassan.tex`, recompile `latex/CV-4-Industry/hassan.pdf` (with `pdflatex` + `biber`) and copy it to `public/cv.pdf`. The Playwright suite asserts byte-for-byte equality between both PDFs.
 
 ---
