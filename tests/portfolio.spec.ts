@@ -189,9 +189,14 @@ test('blog index lists posts and cross-links papers and series', async ({
   await expect(page).toHaveURL(
     /\/blog\/why-throughput-lies-diagnosing-vllm-goodput\/$/,
   );
-  await expect(page.locator('.series-ref-card')).toContainText(
+  await expect(page.locator('.series-footer-nav')).toContainText(
     'From 5% to 70% Goodput',
   );
+  await expect(
+    page.locator(
+      '.sidebar-repo a[href="https://github.com/hfawaz/vllm-benchmark"]',
+    ),
+  ).toBeVisible();
   await expect(page.locator('[data-vllm-chart]')).toHaveCount(4);
   await page.goto('/blog/');
   await page

@@ -35,7 +35,7 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2);
 const { title, summary, publishedAt, tags, figure, hideLeadFigure } =
   post.entry.data;
 const { paper, citations } = post;
-const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
+const hasSidebar = tocHeadings.length > 0 || !!paper || !!series?.repoUrl;
 ---
 
 <Layout title={title} description={summary} ogType="article">
@@ -89,51 +89,26 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
                   <a href={`#${heading.slug}`}>{heading.text}</a>
                 ))}
               </nav>
-            </div>
-          )}
-          {series && (
-            <div class="series-ref-card">
-              <p class="eyebrow">
-                SERIES · PART {series.part} OF {series.total}
-              </p>
-              <p class="series-ref-title">{series.title}</p>
-              <ol class="series-part-list">
-                {series.items.map((item) => (
-                  <li
-                    class:list={[
-                      {
-                        'is-current': item.isCurrent,
-                        'is-planned': !item.href && !item.isCurrent,
-                      },
-                    ]}
-                  >
-                    <span class="series-part-num">0{item.part}</span>
-                    <span>
-                      {item.isCurrent ? (
-                        item.label
-                      ) : item.href ? (
-                        <a href={item.href}>{item.label}</a>
-                      ) : (
-                        <>
-                          {item.label}
-                          <span class="series-planned-badge">
-                            (coming soon)
-                          </span>
-                        </>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-              {series.repoUrl && (
-                <div class="series-ref-links">
+              {series?.repoUrl && (
+                <div class="sidebar-repo">
                   <a class="icon-link" href={series.repoUrl}>
                     <Icon name="github" />{' '}
-                    {series.repoLabel || 'Benchmark repo'}{' '}
+                    {series.repoLabel || 'GitHub repository'}{' '}
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
               )}
+            </div>
+          )}
+          {tocHeadings.length === 0 && series?.repoUrl && (
+            <div class="sidebar-block">
+              <div class="sidebar-repo sidebar-repo-standalone">
+                <a class="icon-link" href={series.repoUrl}>
+                  <Icon name="github" />{' '}
+                  {series.repoLabel || 'GitHub repository'}{' '}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
           )}
           {paper && (
@@ -208,8 +183,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
             aria-label={`${series.title} navigation`}
           >
             <p class="eyebrow">
-              {series.title.toUpperCase()} · PART {series.part} OF{' '}
-              {series.total}
+              {series.title} · Part {series.part} of {series.total}
             </p>
             <div class="series-footer-grid">
               {series.prev ? (

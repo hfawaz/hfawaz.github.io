@@ -1,87 +1,24 @@
 /* Editorial animation, table figure, and series styles for the vLLM Production Playbook */
 
-/* Series sidebar card & article navigation */
-.series-ref-card {
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 20px;
+/* Sidebar GitHub repo link & article series footer navigation */
+.sidebar-repo {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
-.series-ref-card .eyebrow {
-  color: var(--green);
-  font-size: 0.68rem;
-  letter-spacing: 0.03em;
-  text-transform: none;
-  margin-bottom: 8px;
+.sidebar-repo-standalone {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
-.series-ref-title {
-  font-family: var(--serif);
-  font-size: 1.04rem;
-  line-height: 1.32;
-  font-weight: 500;
+.sidebar-repo a {
+  font-size: 0.8rem;
+  font-weight: 580;
   color: var(--ink);
-  margin-bottom: 14px;
-}
-.series-part-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.series-part-list li {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 8px;
-  align-items: baseline;
-  font-size: 0.75rem;
-  line-height: 1.45;
-  color: #4d5a51;
-}
-.series-part-num {
-  font-variant-numeric: tabular-nums;
-  font-size: 0.7rem;
-  font-weight: 650;
-  color: #4d5a51;
-}
-.series-part-list li.is-current {
-  color: var(--ink);
-  font-weight: 600;
-}
-.series-part-list li.is-current .series-part-num {
-  color: var(--green);
-}
-.series-part-list li.is-planned {
-  color: #5a665d;
-}
-.series-part-list a {
   text-decoration: none;
-  color: var(--ink);
 }
-.series-part-list a:hover {
+.sidebar-repo a:hover {
   color: var(--green);
-  text-decoration: underline;
-}
-.series-planned-badge {
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: #526056;
-  margin-left: 5px;
-}
-.series-ref-links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  border-top: 1px solid #ced7c7;
-  margin-top: 14px;
-  padding-top: 14px;
-}
-.series-ref-links a {
-  font-size: 0.74rem;
-  font-weight: 550;
-  text-decoration: none;
 }
 
 .series-footer-nav {
