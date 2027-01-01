@@ -154,4 +154,10 @@
 - **Verification per PR (via Docker `node:24`):**
   - `npm run format:check`
   - `npm run build` (confirm `0` errors/warnings)
-  - Local preview check (`http://localhost:4321/blog/<slug>/`) + Playwright checks before opening/updating each PR.
+  - Live preview on port `3000` bound to all interfaces for external VM IP access (`http://<vm-ip>:3000/blog/<slug>/`):
+    ```bash
+    docker run --rm --name hfawaz-blog-preview --user "$(id -u):$(id -g)" -e HOME=/tmp \
+      -p 3000:3000 -v "$PWD:/site" -w /site node:24 \
+      npx astro dev --host 0.0.0.0 --port 3000 --ignore-lock
+    ```
+  - Open each PR against `master` via `gh pr create` and confirm GitHub Actions (`format:check`, `build`, Playwright + `axe-core`) passes before merging.
