@@ -9,7 +9,7 @@ const posts = await getBlogPosts();
 
 <Layout
   title="Blog"
-  description="Writing by Hassan Ismail Fawaz on applied AI engineering, building products, and deep dives into research papers."
+  description="Writing by Hassan Ismail Fawaz on applied AI engineering, LLM inference in production, and deep dives into research papers."
 >
   <div class="wrap">
     <header class="page-intro">
@@ -18,8 +18,8 @@ const posts = await getBlogPosts();
         Notes &amp; <em>essays.</em>
       </h1>
       <p>
-        Writing on applied AI engineering, building products, and
-        research—starting with deep dives into my three most-cited papers.
+        Writing on applied AI engineering, LLM inference in production, and deep
+        dives into my research papers.
       </p>
     </header>
 
@@ -37,6 +37,12 @@ const posts = await getBlogPosts();
                 {checkedDate(post.entry.data.publishedAt)}
               </time>
               <span>{post.readingMinutes} min read</span>
+              {post.entry.data.series && (
+                <span class="blog-series-tag">
+                  Part {post.entry.data.series.part} of{' '}
+                  {post.entry.data.series.total}
+                </span>
+              )}
               {post.citations && (
                 <a class="blog-citation-link" href={post.citations.url}>
                   <Icon name="scholar" />
@@ -46,13 +52,20 @@ const posts = await getBlogPosts();
               )}
             </div>
             <div class="blog-entry-body">
-              <p class="eyebrow">
-                {post.entry.data.tags.join(' · ').toUpperCase()}
+              <p class="blog-tags blog-tags-muted">
+                {post.entry.data.tags.join(' · ')}
               </p>
               <h2>
                 <a href={post.href}>{post.entry.data.title}</a>
               </h2>
               <p class="blog-summary">{post.entry.data.summary}</p>
+              {post.entry.data.series && (
+                <p class="blog-paper-source">
+                  Series: <strong>{post.entry.data.series.title}</strong> (Part{' '}
+                  {post.entry.data.series.part} of{' '}
+                  {post.entry.data.series.total})
+                </p>
+              )}
               {post.paper && (
                 <p class="blog-paper-source">
                   Based on{' '}

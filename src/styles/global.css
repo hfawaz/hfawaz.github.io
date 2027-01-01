@@ -1634,6 +1634,30 @@ em {
 .blog-citation-link:hover {
   text-decoration: underline;
 }
+.blog-series-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--soft);
+  border: 1px solid #ced7c7;
+  border-radius: 999px;
+  padding: 2px 9px;
+  width: fit-content;
+}
+.blog-tags {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  color: var(--green);
+  margin: 0 0 12px;
+}
+.blog-tags-muted {
+  font-size: 0.73rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
 .blog-entry-body .eyebrow {
   font-size: 0.58rem;
   color: var(--muted);
@@ -1673,19 +1697,6 @@ em {
   margin-bottom: 48px;
   max-width: 860px;
 }
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.76rem;
-  font-weight: 550;
-  color: var(--muted);
-  text-decoration: none;
-  margin-bottom: 24px;
-}
-.back-link:hover {
-  color: var(--green);
-}
 .article-header .eyebrow {
   color: var(--green);
   margin-bottom: 14px;
@@ -1709,6 +1720,16 @@ em {
   gap: 8px 12px;
   font-size: 0.76rem;
   color: var(--muted);
+}
+.article-keywords {
+  margin: 12px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.article-keywords strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .blog-article-layout {

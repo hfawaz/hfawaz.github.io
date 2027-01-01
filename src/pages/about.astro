@@ -1,13 +1,13 @@
 ---
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
-import { profile, product, gosiBrain } from '../data/profile';
+import { profile, product } from '../data/profile';
 import academic from '../data/academic.json';
 ---
 
 <Layout
   title="About"
-  description="Hassan Ismail Fawaz is the founder of GetBetter, leads forward deployed AI engineering at GOSI, and holds a PhD focused on deep learning for time series classification."
+  description="Hassan Ismail Fawaz is the founder of GetBetter, leads forward deployed AI engineering (Confidential), and holds a PhD focused on deep learning for time series classification."
 >
   <div class="wrap">
     <header class="page-intro">
@@ -37,11 +37,9 @@ import academic from '../data/academic.json';
         <section id="background">
           <h2>Background</h2>
           <p>
-            I’m the {profile.role} at{' '}
-            <a href={profile.organizationUrl}>{profile.organization}</a> in
-            Riyadh. I work with business teams to define where AI can help, then
-            lead the design and deployment of{' '}
-            <a href={gosiBrain.url}>{gosiBrain.name}</a>. I also advise
+            I’m a {profile.role} ({profile.organization}) in Riyadh. I work with
+            business teams to define where AI can help, then lead the design and
+            deployment of a self-hosted enterprise LLM platform. I also advise
             executives independently on AI adoption, solution architecture, and
             deployment costs.
           </p>

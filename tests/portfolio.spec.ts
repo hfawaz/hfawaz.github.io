@@ -18,6 +18,7 @@ const routes = [
   '/work/',
   '/publications/',
   '/blog/',
+  '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
   '/blog/deep-learning-for-time-series-classification-review/',
   '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
   '/blog/transfer-learning-for-time-series-classification/',
@@ -110,6 +111,9 @@ test('all local links, images, downloads, and anchors resolve', async ({
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/blog/');
   expect(sitemap).toContain(
+    '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
+  );
+  expect(sitemap).toContain(
     '/blog/deep-learning-for-time-series-classification-review/',
   );
   expect(sitemap).toContain(
@@ -166,18 +170,100 @@ test('research metrics link to the matching paper and unknown counts stay absent
       '.star-badge[href="https://github.com/hfawaz/dl-4-tsc/stargazers"]',
     ),
   ).toBeVisible();
+  const sectionOrder = await page
+    .locator('#blog, #publications')
+    .evaluateAll((els) => els.map((el) => el.id));
+  expect(sectionOrder).toEqual(['blog', 'publications']);
   await page.goto('/publications/');
   await expect(page.locator('#IsmailFawaz2018gdr .paper-impact')).toHaveCount(
     0,
   );
 });
 
-test('blog index lists the three most-cited paper posts and cross-links with publications', async ({
+test('blog index lists posts and cross-links papers and series', async ({
   page,
 }) => {
   await page.goto('/blog/');
-  await expect(page.locator('.blog-entry')).toHaveCount(3);
-  await page.locator('.blog-entry h2 a').first().click();
+  await expect(page.locator('.blog-entry')).toHaveCount(4);
+  await page
+    .locator(
+      '.blog-entry h2 a[href="/blog/why-throughput-lies-diagnosing-vllm-goodput/"]',
+    )
+    .click();
+  await expect(page).toHaveURL(
+    /\/blog\/why-throughput-lies-diagnosing-vllm-goodput\/$/,
+  );
+  await expect(page.locator('.series-footer-nav')).toContainText(
+    'From 5% to 70% Goodput',
+  );
+  await expect(
+    page.locator(
+      '.sidebar-repo a[href="https://github.com/hfawaz/vllm-benchmark"]',
+    ),
+  ).toHaveAttribute('target', '_blank');
+  await expect(page.locator('.sidebar-next')).toContainText(
+    'Up Next · Part 2 (coming soon)',
+  );
+  await expect(page.locator('.sidebar-next')).toContainText(
+    'Single-Node Tuning & Engine Upgrades',
+  );
+  const externalLinks = await page
+    .locator('.blog-article-layout a[href^="http"]')
+    .evaluateAll((els) =>
+      els.map((el) => ({
+        href: el.getAttribute('href'),
+        target: el.getAttribute('target'),
+        rel: el.getAttribute('rel'),
+      })),
+    );
+  expect(externalLinks.length).toBeGreaterThan(10);
+  for (const link of externalLinks) {
+    expect(link.target, link.href ?? '').toBe('_blank');
+    expect(link.rel, link.href ?? '').toContain('noopener');
+  }
+  const internalAnchorTargets = await page
+    .locator(
+      '.blog-article-layout a[href^="#"], .blog-article-layout a[href^="/"]',
+    )
+    .evaluateAll((els) => els.map((el) => el.getAttribute('target')));
+  expect(internalAnchorTargets.every((target) => target === null)).toBe(true);
+  await expect(page.locator('[data-vllm-chart]')).toHaveCount(4);
+  const pauseLabels = await page
+    .locator('.anim-pause')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+  expect(pauseLabels).toHaveLength(4);
+  expect(new Set(pauseLabels).size).toBe(4);
+  const animFigures = page.locator('.anim-figure');
+  const animCount = await animFigures.count();
+  expect(animCount).toBe(4);
+  for (let i = 0; i < animCount; i += 1) {
+    const fig = animFigures.nth(i);
+    await fig.scrollIntoViewIfNeeded();
+    const heightBefore = await fig.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
+    if (i === 0) {
+      await page.locator('.anim-stage-pill').nth(2).click();
+      await expect(page.locator('.anim-stage-pill').nth(2)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    }
+    await page.waitForTimeout(350);
+    const heightAfter = await fig.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
+    expect(
+      Math.abs(heightAfter - heightBefore),
+      `Fig ${i + 1} height drift`,
+    ).toBe(0);
+  }
+  await page.goto('/blog/');
+  await page
+    .locator(
+      '.blog-entry h2 a[href="/blog/deep-learning-for-time-series-classification-review/"]',
+    )
+    .click();
   await expect(page).toHaveURL(
     /\/blog\/deep-learning-for-time-series-classification-review\/$/,
   );
@@ -206,6 +292,7 @@ test('all blog paper figures are pure vector SVGs without raster images', async 
 }) => {
   for (const route of [
     '/blog/',
+    '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
     '/blog/deep-learning-for-time-series-classification-review/',
     '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
     '/blog/transfer-learning-for-time-series-classification/',

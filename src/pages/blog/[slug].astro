@@ -2,7 +2,13 @@
 import { render } from 'astro:content';
 import Icon from '../../components/Icon.astro';
 import Layout from '../../layouts/Layout.astro';
-import { getBlogPosts, type EnrichedBlogPost } from '../../data/blog';
+import '../../styles/vllm-charts.css';
+import {
+  getBlogPosts,
+  getSeriesContext,
+  type EnrichedBlogPost,
+  type SeriesContext,
+} from '../../data/blog';
 import { checkedDate, impact, number } from '../../data/impact';
 
 export async function getStaticPaths() {
@@ -11,6 +17,7 @@ export async function getStaticPaths() {
     params: { slug: post.slug },
     props: {
       post,
+      series: getSeriesContext(post, posts),
       otherPosts: posts.filter((item) => item.slug !== post.slug).slice(0, 2),
     },
   }));
@@ -18,24 +25,52 @@ export async function getStaticPaths() {
 
 interface Props {
   post: EnrichedBlogPost;
+  series?: SeriesContext;
   otherPosts: EnrichedBlogPost[];
 }
 
-const { post, otherPosts } = Astro.props;
+const { post, series, otherPosts } = Astro.props;
 const { Content, headings } = await render(post.entry);
 const tocHeadings = headings.filter((heading) => heading.depth === 2);
-const { title, summary, publishedAt, tags, figure } = post.entry.data;
+const { title, summary, publishedAt, tags, figure, hideLeadFigure } =
+  post.entry.data;
 const { paper, citations } = post;
-const hasSidebar = tocHeadings.length > 0 || !!paper;
+const hasSidebarNext = !!(series && (series.next || series.nextPlannedLabel));
+const hasSidebarBlock =
+  tocHeadings.length > 0 || !!series?.repoUrl || hasSidebarNext;
+const hasSidebar = hasSidebarBlock || !!paper;
+
+function openExternalLinksInNewTab(html: string): string {
+  return html.replace(
+    /<a\b([^>]*\bhref=(["'])https?:\/\/(?!hfawaz\.github\.io(?:\/|$|["'#?]))[^"']*\2[^>]*)>/gi,
+    (_match, attrs: string) => {
+      const withRel = /\brel=(["'])([^"']*)\1/i.test(attrs)
+        ? attrs.replace(
+            /\brel=(["'])([^"']*)\1/i,
+            (_m, q: string, val: string) => {
+              const tokens = new Set(val.split(/\s+/).filter(Boolean));
+              tokens.add('noopener');
+              tokens.add('noreferrer');
+              return `rel=${q}${Array.from(tokens).join(' ')}${q}`;
+            },
+          )
+        : `${attrs} rel="noopener noreferrer"`;
+      const withTarget = /\btarget=/i.test(withRel)
+        ? withRel
+        : `${withRel} target="_blank"`;
+      return `<a${withTarget}>`;
+    },
+  );
+}
+
+const articleHtml = post.entry.rendered?.html
+  ? openExternalLinksInNewTab(post.entry.rendered.html)
+  : undefined;
 ---
 
 <Layout title={title} description={summary} ogType="article">
   <div class="wrap">
     <header class="article-header">
-      <a class="back-link" href="/blog/">
-        <span aria-hidden="true">←</span> All posts
-      </a>
-      <p class="eyebrow">{tags.join(' · ').toUpperCase()}</p>
       <h1>{title}</h1>
       <p class="article-summary">{summary}</p>
       <div class="article-meta">
@@ -45,6 +80,14 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
         </span>
         <span aria-hidden="true">·</span>
         <span>{post.readingMinutes} min read</span>
+        {series && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              Part {series.part} of {series.total} · {series.title}
+            </span>
+          </>
+        )}
         {paper && (
           <>
             <span aria-hidden="true">·</span>
@@ -54,6 +97,9 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
           </>
         )}
       </div>
+      <p class="article-keywords">
+        <strong>Keywords:</strong> {tags.join(', ')}
+      </p>
     </header>
 
     <div
@@ -65,14 +111,69 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
     >
       {hasSidebar && (
         <aside class="about-sidebar blog-sidebar">
-          {tocHeadings.length > 0 && (
+          {hasSidebarBlock && (
             <div class="sidebar-block">
-              <p class="eyebrow">ON THIS PAGE</p>
-              <nav aria-label="Article sections">
-                {tocHeadings.map((heading) => (
-                  <a href={`#${heading.slug}`}>{heading.text}</a>
-                ))}
-              </nav>
+              {tocHeadings.length > 0 && (
+                <>
+                  <p class="eyebrow">ON THIS PAGE</p>
+                  <nav aria-label="Article sections">
+                    {tocHeadings.map((heading) => (
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    ))}
+                  </nav>
+                </>
+              )}
+              {series?.repoUrl && (
+                <div
+                  class:list={[
+                    'sidebar-repo',
+                    { 'sidebar-repo-standalone': tocHeadings.length === 0 },
+                  ]}
+                >
+                  <a
+                    class="icon-link"
+                    href={series.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon name="github" />{' '}
+                    {series.repoLabel || 'GitHub repository'}{' '}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              )}
+              {hasSidebarNext && series && (
+                <div
+                  class:list={[
+                    'sidebar-next',
+                    {
+                      'sidebar-repo-standalone':
+                        tocHeadings.length === 0 && !series.repoUrl,
+                    },
+                  ]}
+                >
+                  {series.next ? (
+                    <a class="sidebar-next-link" href={series.next.href}>
+                      <span class="sidebar-next-label">
+                        Up Next · Part {series.next.entry.data.series?.part}{' '}
+                        <span aria-hidden="true">→</span>
+                      </span>
+                      <span class="sidebar-next-title">
+                        {series.next.entry.data.title}
+                      </span>
+                    </a>
+                  ) : (
+                    <div class="sidebar-next-upcoming">
+                      <span class="sidebar-next-label">
+                        Up Next · Part {series.part + 1} (coming soon)
+                      </span>
+                      <span class="sidebar-next-title">
+                        {series.nextPlannedLabel}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
           {paper && (
@@ -86,6 +187,8 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
                 <a
                   class="paper-ref-citations icon-link"
                   href={citations.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   title={`Google Scholar · checked ${checkedDate(impact.scholar.checkedAt)}`}
                 >
                   <Icon name="scholar" />
@@ -95,13 +198,23 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
               )}
               <div class="paper-ref-links">
                 {paper.pdf && (
-                  <a class="icon-link" href={paper.pdf}>
+                  <a
+                    class="icon-link"
+                    href={paper.pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <Icon name="pdf" /> Paper PDF{' '}
                     <span aria-hidden="true">↗</span>
                   </a>
                 )}
                 {paper.code && (
-                  <a class="icon-link" href={paper.code}>
+                  <a
+                    class="icon-link"
+                    href={paper.code}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <Icon name="code" /> Source code{' '}
                     <span aria-hidden="true">↗</span>
                   </a>
@@ -117,7 +230,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
       )}
 
       <article class="prose blog-prose">
-        {figure && (
+        {figure && !hideLeadFigure && (
           <figure class="article-figure">
             <div class="article-figure-frame">
               <img
@@ -129,7 +242,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
             </div>
             <figcaption>
               {figure.pdf ? (
-                <a href={figure.pdf}>
+                <a href={figure.pdf} target="_blank" rel="noopener noreferrer">
                   {figure.caption} <span aria-hidden="true">↗</span>
                 </a>
               ) : (
@@ -139,7 +252,63 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
           </figure>
         )}
 
-        <Content />
+        {articleHtml ? <Fragment set:html={articleHtml} /> : <Content />}
+
+        {series && (
+          <nav
+            class="series-footer-nav"
+            aria-label={`${series.title} navigation`}
+          >
+            <p class="eyebrow">
+              {series.title} · Part {series.part} of {series.total}
+            </p>
+            <div class="series-footer-grid">
+              {series.prev ? (
+                <a class="series-footer-slot" href={series.prev.href}>
+                  <span class="series-footer-slot-label">
+                    ← Previous · Part {series.prev.entry.data.series?.part}
+                  </span>
+                  <span class="series-footer-slot-title">
+                    {series.prev.entry.data.title}
+                  </span>
+                </a>
+              ) : (
+                <div class="series-footer-slot is-upcoming">
+                  <span class="series-footer-slot-label">Series Start</span>
+                  <span class="series-footer-slot-title">
+                    First post in this series
+                  </span>
+                </div>
+              )}
+              {series.next ? (
+                <a class="series-footer-slot is-next" href={series.next.href}>
+                  <span class="series-footer-slot-label">
+                    Next · Part {series.next.entry.data.series?.part} →
+                  </span>
+                  <span class="series-footer-slot-title">
+                    {series.next.entry.data.title}
+                  </span>
+                </a>
+              ) : series.nextPlannedLabel ? (
+                <div class="series-footer-slot is-next is-upcoming">
+                  <span class="series-footer-slot-label">
+                    Up Next · Part {series.part + 1} (coming soon)
+                  </span>
+                  <span class="series-footer-slot-title">
+                    {series.nextPlannedLabel}
+                  </span>
+                </div>
+              ) : (
+                <div class="series-footer-slot is-next is-upcoming">
+                  <span class="series-footer-slot-label">Series Complete</span>
+                  <span class="series-footer-slot-title">
+                    End of the {series.total}-part playbook
+                  </span>
+                </div>
+              )}
+            </div>
+          </nav>
+        )}
 
         {paper && (
           <section class="article-bibtex" aria-labelledby="cite-paper-title">
@@ -169,8 +338,8 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
           {otherPosts.map((other) => (
             <article class="blog-card">
               <div class="blog-card-body">
-                <p class="eyebrow">
-                  {other.entry.data.tags.slice(0, 2).join(' · ').toUpperCase()}
+                <p class="blog-tags blog-tags-muted">
+                  {other.entry.data.tags.slice(0, 2).join(' · ')}
                 </p>
                 <h3>
                   <a href={other.href}>{other.entry.data.title}</a>
@@ -179,6 +348,8 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
                 <div class="blog-card-footer">
                   <span>
                     {other.readingMinutes} min read
+                    {other.entry.data.series &&
+                      ` · Part ${other.entry.data.series.part}/${other.entry.data.series.total}`}
                     {other.citations &&
                       ` · ${number(other.citations.count)} citations`}
                   </span>
@@ -193,4 +364,11 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
       </section>
     )}
   </div>
+  <script>
+    const part1Charts =
+      '[data-vllm-chart="hero-loop"], [data-vllm-chart="vllm-batching"], [data-vllm-chart="traffic-shape"], [data-vllm-chart="chunk-stall-loop"]';
+    if (document.querySelector(part1Charts)) {
+      import('../../scripts/vllm-part1-charts');
+    }
+  </script>
 </Layout>
