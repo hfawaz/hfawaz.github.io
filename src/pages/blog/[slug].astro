@@ -2,7 +2,13 @@
 import { render } from 'astro:content';
 import Icon from '../../components/Icon.astro';
 import Layout from '../../layouts/Layout.astro';
-import { getBlogPosts, type EnrichedBlogPost } from '../../data/blog';
+import '../../styles/vllm-charts.css';
+import {
+  getBlogPosts,
+  getSeriesContext,
+  type EnrichedBlogPost,
+  type SeriesContext,
+} from '../../data/blog';
 import { checkedDate, impact, number } from '../../data/impact';
 
 export async function getStaticPaths() {
@@ -11,6 +17,7 @@ export async function getStaticPaths() {
     params: { slug: post.slug },
     props: {
       post,
+      series: getSeriesContext(post, posts),
       otherPosts: posts.filter((item) => item.slug !== post.slug).slice(0, 2),
     },
   }));
@@ -18,15 +25,17 @@ export async function getStaticPaths() {
 
 interface Props {
   post: EnrichedBlogPost;
+  series?: SeriesContext;
   otherPosts: EnrichedBlogPost[];
 }
 
-const { post, otherPosts } = Astro.props;
+const { post, series, otherPosts } = Astro.props;
 const { Content, headings } = await render(post.entry);
 const tocHeadings = headings.filter((heading) => heading.depth === 2);
-const { title, summary, publishedAt, tags, figure } = post.entry.data;
+const { title, summary, publishedAt, tags, figure, hideLeadFigure } =
+  post.entry.data;
 const { paper, citations } = post;
-const hasSidebar = tocHeadings.length > 0 || !!paper;
+const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
 ---
 
 <Layout title={title} description={summary} ogType="article">
@@ -45,6 +54,14 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
         </span>
         <span aria-hidden="true">·</span>
         <span>{post.readingMinutes} min read</span>
+        {series && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              Part {series.part} of {series.total} · {series.title}
+            </span>
+          </>
+        )}
         {paper && (
           <>
             <span aria-hidden="true">·</span>
@@ -73,6 +90,49 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
                   <a href={`#${heading.slug}`}>{heading.text}</a>
                 ))}
               </nav>
+            </div>
+          )}
+          {series && (
+            <div class="series-ref-card">
+              <p class="eyebrow">
+                SERIES · PART {series.part} OF {series.total}
+              </p>
+              <p class="series-ref-title">{series.title}</p>
+              <ol class="series-part-list">
+                {series.items.map((item) => (
+                  <li
+                    class:list={[
+                      {
+                        'is-current': item.isCurrent,
+                        'is-planned': !item.href && !item.isCurrent,
+                      },
+                    ]}
+                  >
+                    <span class="series-part-num">0{item.part}</span>
+                    <span>
+                      {item.isCurrent ? (
+                        item.label
+                      ) : item.href ? (
+                        <a href={item.href}>{item.label}</a>
+                      ) : (
+                        <>
+                          {item.label}
+                          <span class="series-planned-badge">(soon)</span>
+                        </>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              {series.repoUrl && (
+                <div class="series-ref-links">
+                  <a class="icon-link" href={series.repoUrl}>
+                    <Icon name="github" />{' '}
+                    {series.repoLabel || 'Benchmark repo'}{' '}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              )}
             </div>
           )}
           {paper && (
@@ -117,7 +177,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
       )}
 
       <article class="prose blog-prose">
-        {figure && (
+        {figure && !hideLeadFigure && (
           <figure class="article-figure">
             <div class="article-figure-frame">
               <img
@@ -140,6 +200,63 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
         )}
 
         <Content />
+
+        {series && (
+          <nav
+            class="series-footer-nav"
+            aria-label={`${series.title} navigation`}
+          >
+            <p class="eyebrow">
+              {series.title.toUpperCase()} · PART {series.part} OF{' '}
+              {series.total}
+            </p>
+            <div class="series-footer-grid">
+              {series.prev ? (
+                <a class="series-footer-slot" href={series.prev.href}>
+                  <span class="series-footer-slot-label">
+                    ← Previous · Part {series.prev.entry.data.series?.part}
+                  </span>
+                  <span class="series-footer-slot-title">
+                    {series.prev.entry.data.title}
+                  </span>
+                </a>
+              ) : (
+                <div class="series-footer-slot is-upcoming">
+                  <span class="series-footer-slot-label">Series Start</span>
+                  <span class="series-footer-slot-title">
+                    Part 1 sets the baseline &amp; methodology
+                  </span>
+                </div>
+              )}
+              {series.next ? (
+                <a class="series-footer-slot is-next" href={series.next.href}>
+                  <span class="series-footer-slot-label">
+                    Next · Part {series.next.entry.data.series?.part} →
+                  </span>
+                  <span class="series-footer-slot-title">
+                    {series.next.entry.data.title}
+                  </span>
+                </a>
+              ) : series.nextPlannedLabel ? (
+                <div class="series-footer-slot is-next is-upcoming">
+                  <span class="series-footer-slot-label">
+                    Up Next · Part {series.part + 1} (soon)
+                  </span>
+                  <span class="series-footer-slot-title">
+                    {series.nextPlannedLabel}
+                  </span>
+                </div>
+              ) : (
+                <div class="series-footer-slot is-next is-upcoming">
+                  <span class="series-footer-slot-label">Series Complete</span>
+                  <span class="series-footer-slot-title">
+                    End of the {series.total}-part playbook
+                  </span>
+                </div>
+              )}
+            </div>
+          </nav>
+        )}
 
         {paper && (
           <section class="article-bibtex" aria-labelledby="cite-paper-title">
@@ -179,6 +296,8 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
                 <div class="blog-card-footer">
                   <span>
                     {other.readingMinutes} min read
+                    {other.entry.data.series &&
+                      ` · Part ${other.entry.data.series.part}/${other.entry.data.series.total}`}
                     {other.citations &&
                       ` · ${number(other.citations.count)} citations`}
                   </span>
@@ -193,4 +312,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper;
       </section>
     )}
   </div>
+  <script>
+    import '../../scripts/vllm-part1-charts';
+  </script>
 </Layout>

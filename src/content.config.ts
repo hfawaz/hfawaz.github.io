@@ -9,7 +9,18 @@ const blog = defineCollection({
     summary: z.string(),
     publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     paperId: z.string().optional(),
+    series: z
+      .object({
+        id: z.string(),
+        title: z.string(),
+        part: z.number().int().positive(),
+        total: z.number().int().positive(),
+        repoUrl: z.url().optional(),
+        repoLabel: z.string().optional(),
+      })
+      .optional(),
     tags: z.array(z.string()).min(1),
+    hideLeadFigure: z.boolean().optional(),
     figure: z
       .object({
         src: z.string(),

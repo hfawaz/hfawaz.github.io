@@ -1634,6 +1634,17 @@ em {
 .blog-citation-link:hover {
   text-decoration: underline;
 }
+.blog-series-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--soft);
+  border: 1px solid #ced7c7;
+  border-radius: 999px;
+  padding: 2px 9px;
+  width: fit-content;
+}
 .blog-entry-body .eyebrow {
   font-size: 0.58rem;
   color: var(--muted);

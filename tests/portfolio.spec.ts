@@ -18,6 +18,7 @@ const routes = [
   '/work/',
   '/publications/',
   '/blog/',
+  '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
   '/blog/deep-learning-for-time-series-classification-review/',
   '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
   '/blog/transfer-learning-for-time-series-classification/',
@@ -110,6 +111,9 @@ test('all local links, images, downloads, and anchors resolve', async ({
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/blog/');
   expect(sitemap).toContain(
+    '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
+  );
+  expect(sitemap).toContain(
     '/blog/deep-learning-for-time-series-classification-review/',
   );
   expect(sitemap).toContain(
@@ -172,12 +176,29 @@ test('research metrics link to the matching paper and unknown counts stay absent
   );
 });
 
-test('blog index lists the three most-cited paper posts and cross-links with publications', async ({
+test('blog index lists posts and cross-links papers and series', async ({
   page,
 }) => {
   await page.goto('/blog/');
-  await expect(page.locator('.blog-entry')).toHaveCount(3);
-  await page.locator('.blog-entry h2 a').first().click();
+  await expect(page.locator('.blog-entry')).toHaveCount(4);
+  await page
+    .locator(
+      '.blog-entry h2 a[href="/blog/why-throughput-lies-diagnosing-vllm-goodput/"]',
+    )
+    .click();
+  await expect(page).toHaveURL(
+    /\/blog\/why-throughput-lies-diagnosing-vllm-goodput\/$/,
+  );
+  await expect(page.locator('.series-ref-card')).toContainText(
+    'From 5% to 70% Goodput',
+  );
+  await expect(page.locator('[data-vllm-chart]')).toHaveCount(5);
+  await page.goto('/blog/');
+  await page
+    .locator(
+      '.blog-entry h2 a[href="/blog/deep-learning-for-time-series-classification-review/"]',
+    )
+    .click();
   await expect(page).toHaveURL(
     /\/blog\/deep-learning-for-time-series-classification-review\/$/,
   );
@@ -206,6 +227,7 @@ test('all blog paper figures are pure vector SVGs without raster images', async 
 }) => {
   for (const route of [
     '/blog/',
+    '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
     '/blog/deep-learning-for-time-series-classification-review/',
     '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
     '/blog/transfer-learning-for-time-series-classification/',

@@ -14,7 +14,7 @@
 
 | Part  | Target Date (Weekly Mon) | Alt. Date (Mon/Thu) | Proposed Slug                                          | Status  | PR  |
 | :---: | :----------------------: | :-----------------: | ------------------------------------------------------ | :-----: | :-: |
-| **1** |       `2027-01-04`       |    `2027-01-04`     | `why-throughput-lies-diagnosing-vllm-goodput`          | Planned |  —  |
+| **1** |       `2027-01-04`       |    `2027-01-04`     | `why-throughput-lies-diagnosing-vllm-goodput`          |  In PR  | #11 |
 | **2** |       `2027-01-11`       |    `2027-01-07`     | `tuning-vllm-single-node-upgrade-vs-triton-kernels`    | Planned |  —  |
 | **3** |       `2027-01-18`       |    `2027-01-11`     | `scaling-vllm-pcie-gpus-pp-tp-vs-native-dp`            | Planned |  —  |
 | **4** |       `2027-01-25`       |    `2027-01-14`     | `disaggregated-prefill-decode-pcie-gpus-reality-check` | Planned |  —  |
@@ -145,9 +145,13 @@
 
 ## Technical & PR Implementation Notes (`hfawaz.github.io`)
 
-- **Shared series UX (introduced in PR 1):**
-  - Add optional `series` (`{ id, title, part, total }`) metadata to `src/content.config.ts` and render a clean series sidebar card + prev/next links in `src/pages/blog/[slug].astro` matching the existing `paper-ref-card` aesthetic.
-  - Because each post is merged in its own PR, the series card dynamically links only to posts already merged on `master` (showing upcoming parts gracefully as planned/unlinked or hidden until merged).
+- **Editorial & visual bar (established in Part 1):**
+  - Start each post directly with the opening hook prose (`hideLeadFigure: true` in frontmatter), followed immediately by a clean, zero-clutter, auto-playing looping hero animation suitable for LinkedIn announcements.
+  - Keep prose punchy and accessible: explain foundational concepts without assuming deep LLM-serving background, let charts carry the exact numbers rather than repeating them in paragraphs, keep tables/figures uncrowded, and avoid leaking internal filenames, config paths, or MLflow run IDs into article prose.
+  - Label upcoming/unmerged parts with `(soon)` in the series sidebar and footer navigation.
+- **Shared series UX (introduced in PR #11):**
+  - Optional `series` (`{ id, title, part, total, repoUrl, repoLabel }`) and `hideLeadFigure` metadata in `src/content.config.ts`, rendered via a series sidebar card + prev/next footer navigation in `src/pages/blog/[slug].astro` matching the existing `paper-ref-card` aesthetic.
+  - Dynamically links only to posts already merged on `master`, showing upcoming parts cleanly with `(soon)`.
 - **Interactive chart runtime:**
   - Zero-dependency client TypeScript modules under `src/scripts/` + editorial chart CSS under `src/styles/` reusing `--bg`, `--ink`, `--muted`, `--green`, `--line`, `--soft`.
   - Respect `@media (prefers-reduced-motion: reduce)` and provide accessible labels/live summaries so CI's `@axe-core/playwright` checks pass cleanly.

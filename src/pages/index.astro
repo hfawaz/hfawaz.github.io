@@ -169,6 +169,8 @@ const blogPosts = await getBlogPosts();
               <div class="blog-card-footer">
                 <span>
                   {post.readingMinutes} min read
+                  {post.entry.data.series &&
+                    ` · Part ${post.entry.data.series.part}/${post.entry.data.series.total}`}
                   {post.citations &&
                     ` · ${number(post.citations.count)} citations`}
                 </span>
