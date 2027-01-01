@@ -35,7 +35,27 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2);
 const { title, summary, publishedAt, tags, figure, hideLeadFigure } =
   post.entry.data;
 const { paper, citations } = post;
-const hasSidebar = tocHeadings.length > 0 || !!paper || !!series?.repoUrl;
+const hasSidebarNext = !!(series && (series.next || series.nextPlannedLabel));
+const hasSidebarBlock =
+  tocHeadings.length > 0 || !!series?.repoUrl || hasSidebarNext;
+const hasSidebar = hasSidebarBlock || !!paper;
+
+function openExternalLinksInNewTab(html: string): string {
+  return html.replace(
+    /<a\b([^>]*\bhref=(["'])https?:\/\/(?!hfawaz\.github\.io\b)[^"']*\2[^>]*)>/gi,
+    (match, attrs: string) => {
+      if (/\btarget=/i.test(attrs)) return match;
+      const withRel = /\brel=/i.test(attrs)
+        ? attrs
+        : `${attrs} rel="noopener noreferrer"`;
+      return `<a${withRel} target="_blank">`;
+    },
+  );
+}
+
+const articleHtml = post.entry.rendered?.html
+  ? openExternalLinksInNewTab(post.entry.rendered.html)
+  : undefined;
 ---
 
 <Layout title={title} description={summary} ogType="article">
@@ -81,34 +101,69 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series?.repoUrl;
     >
       {hasSidebar && (
         <aside class="about-sidebar blog-sidebar">
-          {tocHeadings.length > 0 && (
+          {hasSidebarBlock && (
             <div class="sidebar-block">
-              <p class="eyebrow">ON THIS PAGE</p>
-              <nav aria-label="Article sections">
-                {tocHeadings.map((heading) => (
-                  <a href={`#${heading.slug}`}>{heading.text}</a>
-                ))}
-              </nav>
+              {tocHeadings.length > 0 && (
+                <>
+                  <p class="eyebrow">ON THIS PAGE</p>
+                  <nav aria-label="Article sections">
+                    {tocHeadings.map((heading) => (
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    ))}
+                  </nav>
+                </>
+              )}
               {series?.repoUrl && (
-                <div class="sidebar-repo">
-                  <a class="icon-link" href={series.repoUrl}>
+                <div
+                  class:list={[
+                    'sidebar-repo',
+                    { 'sidebar-repo-standalone': tocHeadings.length === 0 },
+                  ]}
+                >
+                  <a
+                    class="icon-link"
+                    href={series.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <Icon name="github" />{' '}
                     {series.repoLabel || 'GitHub repository'}{' '}
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
               )}
-            </div>
-          )}
-          {tocHeadings.length === 0 && series?.repoUrl && (
-            <div class="sidebar-block">
-              <div class="sidebar-repo sidebar-repo-standalone">
-                <a class="icon-link" href={series.repoUrl}>
-                  <Icon name="github" />{' '}
-                  {series.repoLabel || 'GitHub repository'}{' '}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
+              {hasSidebarNext && series && (
+                <div
+                  class:list={[
+                    'sidebar-next',
+                    {
+                      'sidebar-repo-standalone':
+                        tocHeadings.length === 0 && !series.repoUrl,
+                    },
+                  ]}
+                >
+                  {series.next ? (
+                    <a class="sidebar-next-link" href={series.next.href}>
+                      <span class="sidebar-next-label">
+                        Up Next · Part {series.next.entry.data.series?.part}{' '}
+                        <span aria-hidden="true">→</span>
+                      </span>
+                      <span class="sidebar-next-title">
+                        {series.next.entry.data.title}
+                      </span>
+                    </a>
+                  ) : (
+                    <div class="sidebar-next-upcoming">
+                      <span class="sidebar-next-label">
+                        Up Next · Part {series.part + 1} (coming soon)
+                      </span>
+                      <span class="sidebar-next-title">
+                        {series.nextPlannedLabel}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
           {paper && (
@@ -122,6 +177,8 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series?.repoUrl;
                 <a
                   class="paper-ref-citations icon-link"
                   href={citations.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   title={`Google Scholar · checked ${checkedDate(impact.scholar.checkedAt)}`}
                 >
                   <Icon name="scholar" />
@@ -131,13 +188,23 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series?.repoUrl;
               )}
               <div class="paper-ref-links">
                 {paper.pdf && (
-                  <a class="icon-link" href={paper.pdf}>
+                  <a
+                    class="icon-link"
+                    href={paper.pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <Icon name="pdf" /> Paper PDF{' '}
                     <span aria-hidden="true">↗</span>
                   </a>
                 )}
                 {paper.code && (
-                  <a class="icon-link" href={paper.code}>
+                  <a
+                    class="icon-link"
+                    href={paper.code}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <Icon name="code" /> Source code{' '}
                     <span aria-hidden="true">↗</span>
                   </a>
@@ -165,7 +232,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series?.repoUrl;
             </div>
             <figcaption>
               {figure.pdf ? (
-                <a href={figure.pdf}>
+                <a href={figure.pdf} target="_blank" rel="noopener noreferrer">
                   {figure.caption} <span aria-hidden="true">↗</span>
                 </a>
               ) : (
@@ -175,7 +242,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series?.repoUrl;
           </figure>
         )}
 
-        <Content />
+        {articleHtml ? <Fragment set:html={articleHtml} /> : <Content />}
 
         {series && (
           <nav

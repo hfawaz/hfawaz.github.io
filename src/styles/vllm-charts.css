@@ -20,6 +20,36 @@
 .sidebar-repo a:hover {
   color: var(--green);
 }
+.sidebar-next {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sidebar-next-link,
+.sidebar-next-upcoming {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+}
+.sidebar-next-label {
+  font-size: 0.68rem;
+  font-weight: 620;
+  color: #4d5a51;
+}
+.sidebar-next-title {
+  font-family: var(--serif);
+  font-size: 0.94rem;
+  line-height: 1.32;
+  color: var(--ink);
+}
+.sidebar-next-upcoming .sidebar-next-title {
+  color: #4d5a51;
+}
+.sidebar-next-link:hover .sidebar-next-title,
+.sidebar-next-link:hover .sidebar-next-label {
+  color: var(--green);
+}
 
 .series-footer-nav {
   margin-top: 46px;

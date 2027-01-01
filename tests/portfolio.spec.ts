@@ -196,7 +196,33 @@ test('blog index lists posts and cross-links papers and series', async ({
     page.locator(
       '.sidebar-repo a[href="https://github.com/hfawaz/vllm-benchmark"]',
     ),
-  ).toBeVisible();
+  ).toHaveAttribute('target', '_blank');
+  await expect(page.locator('.sidebar-next')).toContainText(
+    'Up Next · Part 2 (coming soon)',
+  );
+  await expect(page.locator('.sidebar-next')).toContainText(
+    'Single-Node Tuning & Engine Upgrades',
+  );
+  const externalLinks = await page
+    .locator('.blog-article-layout a[href^="http"]')
+    .evaluateAll((els) =>
+      els.map((el) => ({
+        href: el.getAttribute('href'),
+        target: el.getAttribute('target'),
+        rel: el.getAttribute('rel'),
+      })),
+    );
+  expect(externalLinks.length).toBeGreaterThan(10);
+  for (const link of externalLinks) {
+    expect(link.target, link.href ?? '').toBe('_blank');
+    expect(link.rel, link.href ?? '').toContain('noopener');
+  }
+  const internalAnchorTargets = await page
+    .locator(
+      '.blog-article-layout a[href^="#"], .blog-article-layout a[href^="/"]',
+    )
+    .evaluateAll((els) => els.map((el) => el.getAttribute('target')));
+  expect(internalAnchorTargets.every((target) => target === null)).toBe(true);
   await expect(page.locator('[data-vllm-chart]')).toHaveCount(4);
   await page.goto('/blog/');
   await page
