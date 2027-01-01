@@ -3,8 +3,7 @@ export const profile = {
   headline: 'Founder & Forward Deployed Engineering Lead',
   specialization: 'Cloud, Solution & AI Architect',
   role: 'Forward Deployed AI Engineering Lead',
-  organization: 'GOSI',
-  organizationUrl: 'https://gosi.gov.sa/',
+  organization: 'Confidential',
   location: 'Riyadh, Saudi Arabia',
   citizenship: 'French citizen',
   email: 'hassanismailfawaz@gmail.com',
@@ -65,9 +64,8 @@ export const profile = {
   ],
 };
 
-export const gosiBrain = {
-  name: 'GOSI Brain',
-  url: 'https://my.gov.sa/en/news/678306',
+export const enterprisePlatform = {
+  name: 'On-Prem Local LLM Platform',
   usage: '1.4M+ API requests and 28B+ tokens monthly',
 };
 
@@ -91,18 +89,16 @@ export const experience: {
   link?: { label: string; url: string };
 }[] = [
   {
-    id: 'gosi',
-    company: 'GOSI (General Organization for Social Insurance)',
+    id: 'confidential',
+    company: 'Confidential',
     role: profile.role,
     dates: 'Feb 2025 – Present',
     location: profile.location,
-    url: profile.organizationUrl,
-    link: { label: 'GOSI Brain announcement', url: gosiBrain.url },
     highlights: [
-      'Lead the GenAI engineering team delivering GOSI Brain from discovery and solution design through production deployment for an organization of 3,000+ employees.',
+      'Lead the GenAI engineering team delivering an on-prem local LLM platform from discovery and solution design through production deployment for an organization of 3,000+ employees.',
       'Work with business teams to turn operational problems into engineering requirements, prioritize 47 agentic AI use cases, and define the delivery roadmap.',
       'Build retrieval-augmented generation (RAG) applications and agent workflows on shared microservices. Integrate agents with enterprise systems through APIs and Model Context Protocol (MCP), with secure authentication and access controls.',
-      `Scale GPU inference on Google Cloud using Kubernetes and vLLM. The platform handled ${gosiBrain.usage}.`,
+      `Scale GPU inference on Google Cloud using Kubernetes and vLLM. The platform handled ${enterprisePlatform.usage}.`,
       'Tune throughput, concurrency, and time to first token; set AI governance for evaluation, observability, and deployment.',
     ],
   },

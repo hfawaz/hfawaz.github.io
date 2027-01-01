@@ -170,6 +170,10 @@ test('research metrics link to the matching paper and unknown counts stay absent
       '.star-badge[href="https://github.com/hfawaz/dl-4-tsc/stargazers"]',
     ),
   ).toBeVisible();
+  const sectionOrder = await page
+    .locator('#blog, #publications')
+    .evaluateAll((els) => els.map((el) => el.id));
+  expect(sectionOrder).toEqual(['blog', 'publications']);
   await page.goto('/publications/');
   await expect(page.locator('#IsmailFawaz2018gdr .paper-impact')).toHaveCount(
     0,
