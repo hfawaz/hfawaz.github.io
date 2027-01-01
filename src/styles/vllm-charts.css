@@ -1,4 +1,4 @@
-/* Editorial animation & series styles for the vLLM Production Playbook */
+/* Editorial animation, table figure, and series styles for the vLLM Production Playbook */
 
 /* Series sidebar card & article navigation */
 .series-ref-card {
@@ -140,14 +140,28 @@ a.series-footer-slot:hover .series-footer-slot-title {
   border-style: dashed;
 }
 
-/* Clean prose tables */
-.blog-prose .table-wrap {
+/* Numbered tables with captions */
+.table-figure {
+  margin: 26px 0 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.table-figure .table-wrap {
   width: 100%;
   overflow-x: auto;
-  margin: 1.4rem 0 1.8rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.table-figure figcaption {
+  padding: 11px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: #4d5a51;
 }
 .blog-prose table {
   width: 100%;
@@ -179,7 +193,7 @@ a.series-footer-slot:hover .series-footer-slot-title {
   border-bottom: 0;
 }
 
-/* Clean metric definitions list (simplified, no awkward repeating cards) */
+/* Clean metric definitions list */
 .metric-defs {
   display: flex;
   flex-direction: column;
@@ -192,7 +206,7 @@ a.series-footer-slot:hover .series-footer-slot-title {
 }
 .metric-def-row {
   display: grid;
-  grid-template-columns: 188px minmax(0, 1fr);
+  grid-template-columns: 196px minmax(0, 1fr);
   gap: 12px;
   align-items: baseline;
   font-size: 0.88rem;
@@ -222,20 +236,31 @@ a.series-footer-slot:hover .series-footer-slot-title {
 }
 
 /* =========================================================================
- * UNIFIED AUTO-PLAYING ANIMATION CARD
+ * UNIFIED NUMBERED ANIMATED FIGURE
  * ========================================================================= */
-.anim-card {
+.anim-figure {
   --a-danger: #9e3521;
   --a-danger-soft: #f9ebe7;
   --a-danger-line: #dfb3a8;
   --a-amber: #8a5308;
   --a-amber-soft: #fbf3e4;
-  margin: 24px 0 30px;
+  margin: 26px 0 32px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
-  padding: 20px 22px 18px;
+  overflow: hidden;
   box-shadow: 0 2px 8px rgba(37, 53, 46, 0.04);
+}
+.anim-stage {
+  padding: 20px 22px 18px;
+}
+.anim-figure figcaption {
+  padding: 11px 22px;
+  border-top: 1px solid var(--line);
+  background: #ffffff;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: #4d5a51;
 }
 .anim-top {
   display: flex;
@@ -345,7 +370,7 @@ a.series-footer-slot:hover .series-footer-slot-title {
   color: var(--a-danger);
 }
 
-/* 1. Hero animation (single-eye stacked horizontal layout) */
+/* Fig 1: Hero animation (single-eye stacked horizontal layout) */
 .hero-stack {
   display: flex;
   flex-direction: column;
@@ -463,7 +488,7 @@ a.series-footer-slot:hover .series-footer-slot-title {
   color: var(--a-danger);
 }
 
-/* 2. Two-column mini-comparison (vLLM batching, Chunk stalls) */
+/* Fig 5: Two-column streaming comparison (Chunk stalls) */
 .anim-two-col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -495,87 +520,6 @@ a.series-footer-slot:hover .series-footer-slot-title {
   font-weight: 650;
   color: var(--ink);
 }
-
-/* Token chips & KV blocks */
-.token-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  align-items: center;
-}
-.tok-chip {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.71rem;
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: #4d5a51;
-  transition:
-    background 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease;
-}
-.tok-chip.is-prefill {
-  background: #285542;
-  color: #fff;
-  border-color: #285542;
-}
-.tok-chip.is-cached {
-  background: var(--soft);
-  color: var(--green);
-  border-color: #9ab9a6;
-  font-weight: 650;
-}
-.tok-chip.is-decode {
-  background: #477860;
-  color: #fff;
-  border-color: #477860;
-}
-
-.kv-strip {
-  display: flex;
-  gap: 4px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  align-items: center;
-}
-.kv-strip-label {
-  font-size: 0.71rem;
-  font-weight: 650;
-  color: var(--ink);
-  margin-right: 6px;
-  white-space: nowrap;
-}
-.kv-page {
-  height: 20px;
-  flex: 1;
-  border-radius: 3px;
-  background: #e5e9e0;
-  transition: background 0.25s ease;
-}
-.kv-page.is-u1 {
-  background: #285542;
-}
-.kv-page.is-u2 {
-  background: #53846c;
-}
-.kv-page.is-u3 {
-  background: #84aa96;
-}
-.kv-page.is-waste {
-  background: repeating-linear-gradient(
-    -45deg,
-    #e4dcd6,
-    #e4dcd6 4px,
-    #f2ede9 4px,
-    #f2ede9 8px
-  );
-}
-
-/* Streaming boxes for chunk-stall animation */
 .stream-box {
   min-height: 82px;
   padding: 10px 12px;
@@ -611,7 +555,7 @@ a.series-footer-slot:hover .series-footer-slot-title {
   width: 0%;
 }
 
-/* Proportional split bars (10-min traffic animation) */
+/* Fig 4: Proportional split bars (10-min traffic animation) */
 .split-stack {
   display: flex;
   flex-direction: column;
@@ -679,103 +623,21 @@ a.series-footer-slot:hover .series-footer-slot-title {
   display: inline-block;
 }
 
-/* KV Pool & Block Floor bars */
-.pool-bar {
-  display: flex;
-  height: 38px;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid #b9c4b7;
-  background: #edf0e9;
-  margin: 10px 0 8px;
-}
-.pool-seg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.72rem;
-  font-weight: 650;
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  padding-inline: 6px;
-  transition: width 0.4s ease;
-}
-.pool-seg:empty {
-  padding-inline: 0;
-}
-.pool-seg.is-green {
-  background: var(--green);
-}
-.pool-seg.is-red {
-  background: var(--a-danger);
-}
-.pool-seg.is-amber {
-  background: #b56c24;
-}
-.pool-seg.is-evicted {
-  background: repeating-linear-gradient(
-    -45deg,
-    #d8bcb4,
-    #d8bcb4 6px,
-    #ead7d1 6px,
-    #ead7d1 12px
-  );
-  color: #6b2416;
-}
-
-/* Prefill wall race rows */
-.race-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.race-row {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) 92px;
-  gap: 10px;
-  align-items: center;
-  font-size: 0.76rem;
-}
-.race-track {
-  position: relative;
-  height: 16px;
-  border-radius: 4px;
-  background: #ecefe7;
-  overflow: hidden;
-}
-.race-fill {
-  height: 100%;
-  border-radius: 4px;
-  background: var(--green);
-}
-.race-fill.is-fail {
-  background: var(--a-danger);
-}
-.race-wall {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: var(--a-danger-soft);
-  border: 1px solid var(--a-danger-line);
-  font-size: 0.78rem;
-  color: #6a2113;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-bar-fill,
   .hero-user-bar,
-  .tok-chip,
-  .kv-page,
-  .pool-seg,
   .anim-stage-pill {
     transition: none !important;
   }
 }
 
 @media (max-width: 760px) {
-  .anim-card {
+  .anim-stage {
     padding: 16px 14px 14px;
+  }
+  .anim-figure figcaption,
+  .table-figure figcaption {
+    padding: 10px 14px;
   }
   .anim-two-col,
   .series-footer-grid {
@@ -788,10 +650,6 @@ a.series-footer-slot:hover .series-footer-slot-title {
   .metric-def-row {
     grid-template-columns: 1fr;
     gap: 3px;
-  }
-  .race-row {
-    grid-template-columns: 74px minmax(0, 1fr) 76px;
-    font-size: 0.72rem;
   }
   .split-row {
     grid-template-columns: 1fr;

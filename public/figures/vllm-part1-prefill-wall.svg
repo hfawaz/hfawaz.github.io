@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 268" width="640" height="268" role="img" aria-labelledby="wall-title wall-desc">
+  <title id="wall-title">Production Prompt-Length Distribution vs. 5-Second Uncached Prefill Ceiling on 2x NVIDIA L4</title>
+  <desc id="wall-desc">Static survival curve showing the share of production prompts exceeding each token length. A vertical dashed line at 22,000 tokens marks the 5-second uncached prefill limit on two L4 GPUs, shading roughly 35% of prompts as unreachable without prefix caching.</desc>
+  <rect width="640" height="268" fill="#ffffff" />
+
+  <!-- Plot bounds: x=54..606 (width 552), y=34..216 (height 182) -->
+  <!-- Power scale x(tok) = 54 + (tok/262144)^0.56 * 552 -->
+  <!-- 0: 54 | 4k: 108 | 16k: 171 | 20k: 185 | 22k: 192 | 32k: 223 | 64k: 299 | 128k: 416 | 180k: 499 | 200k: 528 | 262k: 606 -->
+  <!-- y(pct) = 34 + (1 - pct/100) * 182 -->
+  <!-- 100%: 34 | 53.2%: 119.2 | 37.2%: 148.3 | 35.3%: 151.8 | 34.5%: 153.2 | 30.2%: 161.0 | 21.1%: 177.6 | 8.6%: 200.3 | 3.5%: 209.6 | 1.6%: 213.1 | 0%: 216 -->
+
+  <!-- Horizontal gridlines -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#4d5a51" text-anchor="end">
+    <line x1="54" y1="216" x2="606" y2="216" stroke="#bac4b8" stroke-width="1" />
+    <text x="46" y="220">0%</text>
+    <line x1="54" y1="170.5" x2="606" y2="170.5" stroke="#ecefe7" stroke-width="1" />
+    <text x="46" y="174.5">25%</text>
+    <line x1="54" y1="125" x2="606" y2="125" stroke="#ecefe7" stroke-width="1" />
+    <text x="46" y="129">50%</text>
+    <line x1="54" y1="79.5" x2="606" y2="79.5" stroke="#ecefe7" stroke-width="1" />
+    <text x="46" y="83.5">75%</text>
+    <line x1="54" y1="34" x2="606" y2="34" stroke="#ecefe7" stroke-width="1" />
+    <text x="46" y="38">100%</text>
+  </g>
+
+  <!-- Reachable shaded area (left of 22k) -->
+  <path d="M54,216 L54,34 L108,119.2 L171,148.3 L185,151.8 L192,153.2 L192,216 Z" fill="#285542" fill-opacity="0.10" />
+
+  <!-- Unreachable shaded area (right of 22k) -->
+  <path d="M192,216 L192,153.2 L223,161.0 L299,177.6 L416,200.3 L528,213.1 L606,216 Z" fill="#9e3521" fill-opacity="0.14" />
+
+  <!-- Survival curve -->
+  <path d="M54,34 L108,119.2 L171,148.3 L185,151.8 L223,161.0 L299,177.6 L416,200.3 L528,213.1 L606,216" fill="none" stroke="#285542" stroke-width="2.6" stroke-linejoin="round" />
+
+  <!-- 5-second uncached prefill wall vertical dashed line at 22k -->
+  <line x1="192" y1="28" x2="192" y2="216" stroke="#9e3521" stroke-width="2" stroke-dasharray="5 4" />
+  <circle cx="192" cy="153.2" r="5" fill="#9e3521" stroke="#ffffff" stroke-width="1.8" />
+
+  <!-- Wall annotation callout -->
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <text x="202" y="45" font-size="11.5" font-weight="700" fill="#9e3521">5 s uncached limit on 2× L4 (~22k tokens)</text>
+    <text x="202" y="61" font-size="10.5" fill="#6b2416">~35% of production prompts exceed this line</text>
+    <text x="202" y="75" font-size="10.5" fill="#6b2416">and cannot pass TTFT ≤ 5 s without prefix cache hits</text>
+  </g>
+
+  <!-- Milestone callout dots & clean uncached TTFT labels -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="9.8" font-weight="600">
+    <!-- 4k: 0.8s -->
+    <circle cx="108" cy="119.2" r="4" fill="#285542" stroke="#ffffff" stroke-width="1.5" />
+    <text x="115" y="114" fill="#285542">4k (~0.8 s ✓)</text>
+
+    <!-- 64k: 15s -->
+    <circle cx="299" cy="177.6" r="4.2" fill="#9e3521" stroke="#ffffff" stroke-width="1.5" />
+    <text x="299" y="166" text-anchor="middle" fill="#9e3521">64k (~15 s ✗)</text>
+
+    <!-- 128k: 32s -->
+    <circle cx="416" cy="200.3" r="4.2" fill="#9e3521" stroke="#ffffff" stroke-width="1.5" />
+    <text x="416" y="188" text-anchor="middle" fill="#9e3521">128k (~32 s ✗)</text>
+
+    <!-- 200k: 65s -->
+    <circle cx="528" cy="213.1" r="4.2" fill="#9e3521" stroke="#ffffff" stroke-width="1.5" />
+    <text x="528" y="199" text-anchor="middle" fill="#9e3521">200k (~65 s ✗)</text>
+  </g>
+
+  <!-- X-axis ticks -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#4d5a51" text-anchor="middle">
+    <text x="108" y="233">4k</text>
+    <text x="171" y="233">16k</text>
+    <text x="223" y="233">32k</text>
+    <text x="299" y="233">64k</text>
+    <text x="416" y="233">128k</text>
+    <text x="528" y="233">200k</text>
+    <text x="606" y="233">262k</text>
+  </g>
+  <text x="330" y="254" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#4d5a51">Prompt length (input tokens) · Y-axis: share of production prompts exceeding length</text>
+</svg>

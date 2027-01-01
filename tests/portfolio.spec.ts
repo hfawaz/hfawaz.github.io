@@ -192,7 +192,7 @@ test('blog index lists posts and cross-links papers and series', async ({
   await expect(page.locator('.series-ref-card')).toContainText(
     'From 5% to 70% Goodput',
   );
-  await expect(page.locator('[data-vllm-chart]')).toHaveCount(9);
+  await expect(page.locator('[data-vllm-chart]')).toHaveCount(4);
   await page.goto('/blog/');
   await page
     .locator(
