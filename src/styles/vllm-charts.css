@@ -467,6 +467,11 @@ a.series-footer-slot:hover .series-footer-slot-title {
   color: var(--a-danger);
 }
 
+/* Part 2 hero metric rows */
+.p2-metric-row {
+  grid-template-columns: 112px minmax(0, 1fr) 86px;
+}
+
 /* Fig 5: Two-column streaming comparison (Chunk stalls) */
 .anim-two-col {
   display: grid;
@@ -663,5 +668,13 @@ a.series-footer-slot:hover .series-footer-slot-title {
   .split-row {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+  .p2-metric-row {
+    grid-template-columns: 102px minmax(0, 1fr) 74px;
+  }
+  .anim-stage-pill {
+    padding: 4px 7px;
+    font-size: 0.67rem;
+    white-space: nowrap;
   }
 }

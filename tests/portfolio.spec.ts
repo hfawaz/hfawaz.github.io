@@ -18,6 +18,7 @@ const routes = [
   '/work/',
   '/publications/',
   '/blog/',
+  '/blog/tuning-vllm-single-node-upgrade-vs-triton-kernels/',
   '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
   '/blog/deep-learning-for-time-series-classification-review/',
   '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
@@ -111,6 +112,9 @@ test('all local links, images, downloads, and anchors resolve', async ({
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/blog/');
   expect(sitemap).toContain(
+    '/blog/tuning-vllm-single-node-upgrade-vs-triton-kernels/',
+  );
+  expect(sitemap).toContain(
     '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
   );
   expect(sitemap).toContain(
@@ -184,7 +188,7 @@ test('blog index lists posts and cross-links papers and series', async ({
   page,
 }) => {
   await page.goto('/blog/');
-  await expect(page.locator('.blog-entry')).toHaveCount(4);
+  await expect(page.locator('.blog-entry')).toHaveCount(5);
   await page
     .locator(
       '.blog-entry h2 a[href="/blog/why-throughput-lies-diagnosing-vllm-goodput/"]',
@@ -201,12 +205,12 @@ test('blog index lists posts and cross-links papers and series', async ({
       '.sidebar-repo a[href="https://github.com/hfawaz/vllm-benchmark"]',
     ),
   ).toHaveAttribute('target', '_blank');
-  await expect(page.locator('.sidebar-next')).toContainText(
-    'Up Next · Part 2 (coming soon)',
-  );
-  await expect(page.locator('.sidebar-next')).toContainText(
-    'Single-Node Tuning & Engine Upgrades',
-  );
+  await expect(page.locator('.sidebar-next')).toContainText('Up Next · Part 2');
+  await expect(
+    page.locator(
+      '.sidebar-next a[href="/blog/tuning-vllm-single-node-upgrade-vs-triton-kernels/"]',
+    ),
+  ).toBeVisible();
   const externalLinks = await page
     .locator('.blog-article-layout a[href^="http"]')
     .evaluateAll((els) =>
@@ -258,6 +262,83 @@ test('blog index lists posts and cross-links papers and series', async ({
       `Fig ${i + 1} height drift`,
     ).toBe(0);
   }
+  await page
+    .locator(
+      '.sidebar-next a[href="/blog/tuning-vllm-single-node-upgrade-vs-triton-kernels/"]',
+    )
+    .click();
+  await expect(page).toHaveURL(
+    /\/blog\/tuning-vllm-single-node-upgrade-vs-triton-kernels\/$/,
+  );
+  await expect(page.locator('.sidebar-next')).toContainText(
+    'Up Next · Part 3 (coming soon)',
+  );
+  await expect(page.locator('.sidebar-next')).toContainText(
+    'Multi-GPU Parallelism Traps on PCIe',
+  );
+  await expect(
+    page.locator(
+      '.series-footer-nav a[href="/blog/why-throughput-lies-diagnosing-vllm-goodput/"]',
+    ),
+  ).toBeVisible();
+  const part2ExternalLinks = await page
+    .locator('.blog-article-layout a[href^="http"]')
+    .evaluateAll((els) =>
+      els.map((el) => ({
+        href: el.getAttribute('href'),
+        target: el.getAttribute('target'),
+        rel: el.getAttribute('rel'),
+      })),
+    );
+  expect(part2ExternalLinks.length).toBeGreaterThan(8);
+  for (const link of part2ExternalLinks) {
+    expect(link.target, link.href ?? '').toBe('_blank');
+    expect(link.rel, link.href ?? '').toContain('noopener');
+  }
+  const part2InternalTargets = await page
+    .locator(
+      '.blog-article-layout a[href^="#"], .blog-article-layout a[href^="/"]',
+    )
+    .evaluateAll((els) => els.map((el) => el.getAttribute('target')));
+  expect(part2InternalTargets.every((target) => target === null)).toBe(true);
+  await expect(page.locator('[data-vllm-chart]')).toHaveCount(3);
+  const part2PauseLabels = await page
+    .locator('.anim-pause')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+  expect(part2PauseLabels).toHaveLength(3);
+  expect(new Set(part2PauseLabels).size).toBe(3);
+  const part2AnimFigures = page.locator('.anim-figure');
+  for (let i = 0; i < 3; i += 1) {
+    const fig = part2AnimFigures.nth(i);
+    await fig.scrollIntoViewIfNeeded();
+    const heightBefore = await fig.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
+    const pills = fig.locator('.anim-stage-pill');
+    const pillCount = await pills.count();
+    if (pillCount > 0) {
+      for (let p = 0; p < pillCount; p += 1) {
+        await pills.nth(p).click();
+        await page.waitForTimeout(150);
+        const heightAfter = await fig.evaluate(
+          (el) => el.getBoundingClientRect().height,
+        );
+        expect(
+          Math.abs(heightAfter - heightBefore),
+          `Part 2 Fig ${i + 1} pill ${p + 1} height drift`,
+        ).toBe(0);
+      }
+    } else {
+      await page.waitForTimeout(350);
+      const heightAfter = await fig.evaluate(
+        (el) => el.getBoundingClientRect().height,
+      );
+      expect(
+        Math.abs(heightAfter - heightBefore),
+        `Part 2 Fig ${i + 1} height drift`,
+      ).toBe(0);
+    }
+  }
   await page.goto('/blog/');
   await page
     .locator(
@@ -292,6 +373,7 @@ test('all blog paper figures are pure vector SVGs without raster images', async 
 }) => {
   for (const route of [
     '/blog/',
+    '/blog/tuning-vllm-single-node-upgrade-vs-triton-kernels/',
     '/blog/why-throughput-lies-diagnosing-vllm-goodput/',
     '/blog/deep-learning-for-time-series-classification-review/',
     '/blog/inceptiontime-finding-alexnet-for-time-series-classification/',
