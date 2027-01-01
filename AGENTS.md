@@ -18,7 +18,7 @@ Before drafting, revising, or reviewing **any** post in the vLLM Production Opti
 Key implementation files for blog posts:
 
 - `src/content/blog/*.md` — Markdown blog posts (`hideLeadFigure: true` and `series` frontmatter supported in `src/content.config.ts`).
-- `src/data/blog.ts` — series helpers and `SERIES_PLANNED_TITLES` (unmerged parts automatically render with `(coming soon)` and upgrade into clickable links once the corresponding post is added).
+- `src/data/blog.ts` — series helpers and `SERIES_OUTLINES` (unmerged parts automatically render with `(coming soon)` and upgrade into clickable links once the corresponding post is added).
 - `src/pages/blog/[slug].astro` — article template, sidebar (`ON THIS PAGE` → GitHub repo link → `Up Next`), bottom series nav, and build-time external link transform (`target="_blank" rel="noopener noreferrer"` for external `http(s)://` URLs; internal `/` and `#` links stay in the same tab).
 - `src/scripts/` and `src/styles/vllm-charts.css` — zero-dependency animation/chart scripts and editorial styles reusing `--bg`, `--ink`, `--muted`, `--green`, `--line`, `--soft`.
 - `public/figures/*.svg` — static figures must be **pure vector SVGs** with no embedded raster `<image>` tags (enforced by Playwright tests).

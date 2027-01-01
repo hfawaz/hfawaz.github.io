@@ -45,8 +45,16 @@ function openExternalLinksInNewTab(html: string): string {
     /<a\b([^>]*\bhref=(["'])https?:\/\/(?!hfawaz\.github\.io\b)[^"']*\2[^>]*)>/gi,
     (match, attrs: string) => {
       if (/\btarget=/i.test(attrs)) return match;
-      const withRel = /\brel=/i.test(attrs)
-        ? attrs
+      const withRel = /\brel=(["'])([^"']*)\1/i.test(attrs)
+        ? attrs.replace(
+            /\brel=(["'])([^"']*)\1/i,
+            (_m, q: string, val: string) => {
+              const tokens = new Set(val.split(/\s+/).filter(Boolean));
+              tokens.add('noopener');
+              tokens.add('noreferrer');
+              return `rel=${q}${Array.from(tokens).join(' ')}${q}`;
+            },
+          )
         : `${attrs} rel="noopener noreferrer"`;
       return `<a${withRel} target="_blank">`;
     },
@@ -355,6 +363,8 @@ const articleHtml = post.entry.rendered?.html
     )}
   </div>
   <script>
-    import '../../scripts/vllm-part1-charts';
+    if (document.querySelector('[data-vllm-chart]')) {
+      import('../../scripts/vllm-part1-charts');
+    }
   </script>
 </Layout>

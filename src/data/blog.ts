@@ -17,12 +17,6 @@ export interface SeriesContext {
   total: number;
   repoUrl?: string;
   repoLabel?: string;
-  items: Array<{
-    part: number;
-    label: string;
-    href?: string;
-    isCurrent: boolean;
-  }>;
   prev?: EnrichedBlogPost;
   next?: EnrichedBlogPost;
   nextPlannedLabel?: string;
@@ -63,18 +57,6 @@ export function getSeriesContext(
   }
 
   const outline = SERIES_OUTLINES[series.id];
-  const items: SeriesContext['items'] = [];
-  for (let part = 1; part <= series.total; part += 1) {
-    const published = publishedByPart.get(part);
-    const planned = outline?.find((item) => item.part === part);
-    items.push({
-      part,
-      label: planned?.label ?? published?.entry.data.title ?? `Part ${part}`,
-      href: published?.href,
-      isCurrent: part === series.part,
-    });
-  }
-
   const prev = publishedByPart.get(series.part - 1);
   const next = publishedByPart.get(series.part + 1);
   const nextPlannedLabel = !next
@@ -88,7 +70,6 @@ export function getSeriesContext(
     total: series.total,
     repoUrl: series.repoUrl,
     repoLabel: series.repoLabel,
-    items,
     prev,
     next,
     nextPlannedLabel,

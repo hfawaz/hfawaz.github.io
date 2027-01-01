@@ -35,7 +35,7 @@
 - **Structure & Key Content:**
   - Opens directly with the hook prose (`hideLeadFigure: true`) followed immediately by a clean, LinkedIn-ready hero animation (**Fig. 1**).
   - **Building Blocks of LLM Serving** (skippable via inline anchor link for experienced readers): plain-language introduction to vLLM & continuous batching (**Fig. 2**), prefill vs. decode & KV cache / prefix caching, and Throughput, TTFT, TPOT & Goodput—with research citations justifying the `5 s` TTFT and `30 tok/s` SLOs and a pointer to Jay Alammar's _Illustrated Transformer_.
-  - **Baseline collapse on `Qwen3.6-35B-A3B-FP8` (`2× NVIDIA L4`, `vLLM 0.21.0`):** `52.0%` goodput @ `0.025 RPS`, `41.0%` @ `0.05 RPS`, collapsing to **`5.0%` @ `0.10 RPS`** (`7/100` timeouts) even while aggregate throughput climbs from `1,004` to `3,229 tok/s` (**Fig. 3** + **Table 1**).
+  - **Baseline collapse on `Qwen3.6-35B-A3B-FP8` (`2× NVIDIA L4`, `vLLM 0.21.0`):** `52.0%` goodput @ `0.025 RPS`, `41.0%` @ `0.05 RPS`, collapsing to **`5.0%` @ `0.10 RPS`** (`7/100` timeouts) even while aggregate throughput climbs 3.2× from `865` to `2,740 tok/s` (**Fig. 3** + **Table 1**).
   - **Real production traffic shape:** Contrasted with standard uniform benchmarks (citing official vLLM benchmark dashboard examples). Real traffic is sharply bimodal and bursty (`0.552 RPS`, `burstiness = 0.6`), with short prompts driving output generation and a long tail carrying the vast majority of input tokens (**Fig. 4**).
   - **Four compounding bottlenecks:**
     1. **KV-cache starvation** (`2.62 GiB/GPU`, `1.02×` concurrency at `262k`), citing vLLM's PagedAttention blog.
@@ -164,7 +164,7 @@
 
 - **Shared series metadata (`src/content.config.ts`, `src/data/blog.ts`):**
   - Optional `series` (`{ id, title, part, total, repoUrl, repoLabel }`) and `hideLeadFigure` frontmatter fields.
-  - Planned part titles live in `SERIES_PLANNED_TITLES` (`src/data/blog.ts`) so unmerged parts render cleanly with `(coming soon)` and automatically upgrade into clickable links as soon as the next Markdown post is added.
+  - Planned part titles live in `SERIES_OUTLINES` (`src/data/blog.ts`) so unmerged parts render cleanly with `(coming soon)` and automatically upgrade into clickable links as soon as the next Markdown post is added.
 - **Minimal sidebar layout (`src/pages/blog/[slug].astro`, `src/styles/vllm-charts.css`):**
   - Top of article has no `← All posts` back button; tags appear cleanly as a `Keywords:` row below the subtitle/metadata.
   - Sidebar shows `ON THIS PAGE` (`h2` headings ending in `References`), followed by the GitHub icon + `hfawaz/vllm-benchmark ↗` link, followed by a compact `Up Next · Part N (coming soon)` block (clickable once Part N is published). Full Previous/Next series navigation sits in the article footer.

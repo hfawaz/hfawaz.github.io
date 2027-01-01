@@ -903,7 +903,7 @@ function mountChunkStallLoop(stage: HTMLElement): void {
   stage.append(top, grid, progTrack);
 }
 
-function initVllmPart1Charts(): void {
+export function initVllmPart1Charts(): void {
   const mounts = document.querySelectorAll<HTMLElement>('[data-vllm-chart]');
   mounts.forEach((node) => {
     const kind = node.dataset.vllmChart;
