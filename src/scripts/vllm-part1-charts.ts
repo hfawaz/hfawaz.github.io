@@ -1,8 +1,8 @@
-/* Zero-dependency interactive visualizations & hero animation for Part 1 */
+/* Zero-dependency auto-playing looping animations for Part 1 */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-function prefersReducedMotion(): boolean {
+function reducedMotion(): boolean {
   return (
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -33,75 +33,104 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return node;
 }
 
-function fmtTokens(tokens: number): string {
-  if (tokens >= 1000) {
-    const k = tokens / 1000;
-    return k >= 100
-      ? `${Math.round(k)}k`
-      : `${k.toFixed(1).replace(/\.0$/, '')}k`;
+/** Shared loop controller that auto-plays while visible, pauses offscreen, and honors reduced motion. */
+function runLoop(
+  root: HTMLElement,
+  durationMs: number,
+  onFrame: (progress: number, paused: boolean) => void,
+  staticProgress = 0.85,
+): { pauseBtn: HTMLButtonElement; setProgress: (p: number) => void } {
+  let paused = reducedMotion();
+  let visible = true;
+  let elapsed = paused ? staticProgress * durationMs : 0;
+  let last = performance.now();
+
+  const pauseBtn = el('button', 'anim-pause', paused ? 'Play' : 'Pause');
+  pauseBtn.type = 'button';
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    pauseBtn.textContent = paused ? 'Play' : 'Pause';
+    last = performance.now();
+    onFrame(elapsed / durationMs, paused);
+  });
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+        last = performance.now();
+      },
+      { threshold: 0.08 },
+    );
+    io.observe(root);
   }
-  return String(Math.round(tokens));
+
+  function step(now: number): void {
+    const dt = Math.min(64, now - last);
+    last = now;
+    if (!paused && visible) {
+      elapsed = (elapsed + dt) % durationMs;
+      onFrame(elapsed / durationMs, false);
+    }
+    requestAnimationFrame(step);
+  }
+
+  onFrame(elapsed / durationMs, paused);
+  requestAnimationFrame(step);
+
+  return {
+    pauseBtn,
+    setProgress: (p: number) => {
+      elapsed = (((p % 1) + 1) % 1) * durationMs;
+      onFrame(elapsed / durationMs, paused);
+    },
+  };
 }
 
 /* =========================================================================
- * HERO ANIMATION: Auto-playing, looping, LinkedIn-ready "Why Throughput Lies"
+ * 1. HERO LOOP: "Why Throughput Lies" (single-eye stacked horizontal layout)
  * ========================================================================= */
-interface HeroStage {
-  label: string;
-  throughput: number;
-  throughputTag: string;
-  goodput: number;
-  goodputTag: string;
-  goodputTone: 'ok' | 'warn' | 'danger';
-  curveProgress: number; // 0..1 along rising curve
-  users: Array<{
-    fill: number;
-    tone: 'ok' | 'slow' | 'stuck';
-    state: string;
-  }>;
-}
-
-const HERO_STAGES: HeroStage[] = [
+const HERO_STAGES = [
   {
-    label: 'Light Traffic',
-    throughput: 865,
-    throughputTag: 'Looks healthy',
-    goodput: 52,
-    goodputTag: 'Half passing',
-    goodputTone: 'ok',
-    curveProgress: 0.3,
+    label: 'Light Load',
+    tp: '865 tok/s',
+    tpPct: 30,
+    tpTag: 'Looks healthy',
+    gp: '52%',
+    gpTag: 'Half passing',
+    gpTone: 'ok' as const,
     users: [
       { fill: 94, tone: 'ok', state: 'Fast ✓' },
       { fill: 88, tone: 'ok', state: 'Fast ✓' },
       { fill: 82, tone: 'ok', state: 'Fast ✓' },
       { fill: 42, tone: 'slow', state: 'Slow' },
-      { fill: 28, tone: 'stuck', state: 'Waiting' },
+      { fill: 26, tone: 'stuck', state: 'Waiting' },
     ],
   },
   {
-    label: 'Medium Traffic',
-    throughput: 1713,
-    throughputTag: '2× higher ↑',
-    goodput: 41,
-    goodputTag: 'Degrading',
-    goodputTone: 'warn',
-    curveProgress: 0.64,
+    label: 'Medium Load',
+    tp: '1,713 tok/s',
+    tpPct: 62,
+    tpTag: '2× higher ↑',
+    gp: '41%',
+    gpTag: 'Degrading',
+    gpTone: 'warn' as const,
     users: [
       { fill: 92, tone: 'ok', state: 'Fast ✓' },
       { fill: 84, tone: 'ok', state: 'Fast ✓' },
-      { fill: 46, tone: 'slow', state: 'Stalling' },
-      { fill: 24, tone: 'stuck', state: 'Queued' },
+      { fill: 45, tone: 'slow', state: 'Stalling' },
+      { fill: 22, tone: 'stuck', state: 'Queued' },
       { fill: 14, tone: 'stuck', state: 'Frozen' },
     ],
   },
   {
-    label: 'Heavy Traffic',
-    throughput: 2740,
-    throughputTag: '3.2× peak ↑',
-    goodput: 5,
-    goodputTag: '95% too slow',
-    goodputTone: 'danger',
-    curveProgress: 1.0,
+    label: 'Heavy Load',
+    tp: '2,740 tok/s',
+    tpPct: 96,
+    tpTag: '3.2× peak ↑',
+    gp: '5%',
+    gpTag: '95% too slow',
+    gpTone: 'danger' as const,
     users: [
       { fill: 86, tone: 'ok', state: 'Fast ✓' },
       { fill: 18, tone: 'stuck', state: 'Frozen' },
@@ -115,618 +144,477 @@ const HERO_STAGES: HeroStage[] = [
 function mountHeroLoop(root: HTMLElement): void {
   root.innerHTML = '';
 
-  const top = el('div', 'hero-anim-top');
-  const title = el('p', 'hero-anim-title', 'Why Throughput Lies');
-  const controls = el('div', 'hero-anim-controls');
-  const pillsWrap = el('div', 'hero-stage-pills');
+  const top = el('div', 'anim-top');
+  const title = el('p', 'anim-title', 'Why Throughput Lies');
+  const controls = el('div', 'anim-controls');
+  const pillsWrap = el('div', 'anim-stage-pills');
   pillsWrap.setAttribute('role', 'group');
-  pillsWrap.setAttribute('aria-label', 'Traffic load stage');
+  pillsWrap.setAttribute('aria-label', 'Traffic level');
 
   const pillBtns: HTMLButtonElement[] = [];
-  HERO_STAGES.forEach((st, idx) => {
-    const b = el('button', 'hero-stage-pill', st.label);
+  HERO_STAGES.forEach((st) => {
+    const b = el('button', 'anim-stage-pill', st.label);
     b.type = 'button';
-    b.addEventListener('click', () => {
-      stageIdx = idx;
-      stageElapsed = 0;
-      renderStage(idx, 0);
-    });
     pillBtns.push(b);
     pillsWrap.append(b);
   });
 
-  const pauseBtn = el('button', 'hero-pause-btn', 'Pause');
-  pauseBtn.type = 'button';
-  controls.append(pillsWrap, pauseBtn);
-  top.append(title, controls);
+  const stack = el('div', 'hero-stack');
 
-  const grid = el('div', 'hero-anim-grid');
+  // Compact top horizontal Throughput bar (single-eye glance)
+  const tpStrip = el('div', 'hero-tp-strip');
+  const tpHead = el('div', 'hero-strip-head');
+  const tpLabel = el('span', 'hero-strip-label', 'Throughput (in + out tok/s)');
+  const tpRight = el('div');
+  const tpNum = el('span', 'hero-strip-num', '865 tok/s');
+  const tpTag = el('span', 'a-badge', 'Looks healthy');
+  tpRight.append(tpNum, tpTag);
+  tpHead.append(tpLabel, tpRight);
+  const tpTrack = el('div', 'hero-bar-track');
+  const tpFill = el('div', 'hero-bar-fill');
+  tpTrack.append(tpFill);
+  tpStrip.append(tpHead, tpTrack);
 
-  // Left panel: Throughput climbing
-  const leftPanel = el('div', 'hero-panel');
-  const leftKicker = el('p', 'hero-panel-kicker', 'DASHBOARD · THROUGHPUT');
-  const leftRow = el('div', 'hero-panel-metric-row');
-  const leftVal = el('div', 'hero-panel-value', '865 tok/s');
-  const leftTag = el('span', 'hero-panel-tag', 'Looks healthy');
-  leftRow.append(leftVal, leftTag);
-  const leftChart = el('div', 'hero-chart-box');
-  leftPanel.append(leftKicker, leftRow, leftChart);
+  // Main Goodput & User lanes directly below
+  const gpPanel = el('div', 'anim-surface');
+  const gpHead = el('div', 'hero-gp-head');
+  const gpLeft = el('div');
+  const gpLbl = el('div', 'hero-strip-label', 'User Experience · Goodput');
+  const gpNum = el('div', 'hero-gp-num', '52%');
+  gpLeft.append(gpLbl, gpNum);
+  const gpTag = el('span', 'a-badge', 'Half passing');
+  gpHead.append(gpLeft, gpTag);
 
-  // Right panel: Goodput collapsing
-  const rightPanel = el('div', 'hero-panel');
-  const rightKicker = el('p', 'hero-panel-kicker', 'USER REALITY · GOODPUT');
-  const rightRow = el('div', 'hero-panel-metric-row');
-  const rightVal = el('div', 'hero-panel-value', '52%');
-  const rightTag = el('span', 'hero-panel-tag', 'Half passing');
-  rightRow.append(rightVal, rightTag);
   const usersList = el('div', 'hero-users-list');
-
-  const userRows: Array<{
-    bar: HTMLElement;
-    state: HTMLElement;
-  }> = [];
+  const userRows: Array<{ bar: HTMLElement; state: HTMLElement }> = [];
   for (let i = 0; i < 5; i += 1) {
     const row = el('div', 'hero-user-row');
-    const name = el('span', 'hero-user-name', `User ${i + 1}`);
+    row.append(el('span', 'hero-user-name', `User ${i + 1}`));
     const track = el('div', 'hero-user-track');
     const bar = el('div', 'hero-user-bar');
     track.append(bar);
     const state = el('span', 'hero-user-state', 'Fast ✓');
-    row.append(name, track, state);
+    row.append(track, state);
     usersList.append(row);
     userRows.push({ bar, state });
   }
-  rightPanel.append(rightKicker, rightRow, usersList);
+  gpPanel.append(gpHead, usersList);
+  stack.append(tpStrip, gpPanel);
 
-  grid.append(leftPanel, rightPanel);
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
 
-  const progressTrack = el('div', 'hero-anim-progress');
-  const progressFill = el('div', 'hero-anim-progress-fill');
-  progressTrack.append(progressFill);
+  const ctrl = runLoop(
+    root,
+    9000,
+    (progress, isPaused) => {
+      const idx = Math.min(2, Math.floor(progress * 3));
+      const local = progress * 3 - idx;
+      const st = HERO_STAGES[idx];
 
-  root.append(top, grid, progressTrack);
+      pillBtns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
+      tpNum.textContent = st.tp;
+      tpTag.textContent = st.tpTag;
+      tpFill.style.width = `${st.tpPct}%`;
 
-  // Build rising throughput SVG once and animate dot/line smoothly
-  const svg = svgEl('svg', {
-    viewBox: '0 0 280 124',
-    role: 'img',
-    'aria-label': 'Rising throughput curve climbing steadily as load increases',
-  });
-  for (const y of [22, 62, 102]) {
-    svg.append(
-      svgEl('line', {
-        x1: 12,
-        y1: y,
-        x2: 268,
-        y2: y,
-        stroke: y === 102 ? '#ccd2c6' : '#ecefe7',
-        'stroke-width': 1,
-      }),
-    );
-  }
-  const areaEl = svgEl('path', {
-    d: '',
-    fill: '#285542',
-    'fill-opacity': 0.12,
-  });
-  const lineEl = svgEl('path', {
-    d: '',
-    fill: 'none',
-    stroke: '#285542',
-    'stroke-width': 3.2,
-    'stroke-linecap': 'round',
-  });
-  const pulseRing = svgEl('circle', {
-    cx: 80,
-    cy: 80,
-    r: 10,
-    fill: '#285542',
-    'fill-opacity': 0.18,
-  });
-  const dotEl = svgEl('circle', {
-    cx: 80,
-    cy: 80,
-    r: 5,
-    fill: '#285542',
-    stroke: '#ffffff',
-    'stroke-width': 2,
-  });
-  const xLabels = [
-    { x: 64, text: 'Light' },
-    { x: 158, text: 'Medium' },
-    { x: 252, text: 'Heavy' },
-  ];
-  for (const lbl of xLabels) {
-    svg.append(
-      svgEl(
-        'text',
-        {
-          x: lbl.x,
-          y: 119,
-          'text-anchor': 'middle',
-          fill: '#4d5a51',
-          'font-size': 10,
-        },
-        lbl.text,
-      ),
-    );
-  }
-  svg.append(areaEl, lineEl, pulseRing, dotEl);
-  leftChart.append(svg);
-
-  // Curve waypoints across the 3 load stages
-  const pts: Array<[number, number]> = [
-    [16, 98],
-    [64, 78],
-    [158, 52],
-    [252, 20],
-  ];
-
-  function sampleCurve(t: number): Array<[number, number]> {
-    const clamped = Math.max(0.05, Math.min(1, t));
-    const segs = pts.length - 1;
-    const scaled = clamped * segs;
-    const idx = Math.min(segs - 1, Math.floor(scaled));
-    const local = scaled - idx;
-    const out: Array<[number, number]> = pts.slice(0, idx + 1);
-    const [x1, y1] = pts[idx];
-    const [x2, y2] = pts[idx + 1];
-    out.push([x1 + (x2 - x1) * local, y1 + (y2 - y1) * local]);
-    return out;
-  }
-
-  let stageIdx = prefersReducedMotion() ? 2 : 0;
-  let paused = prefersReducedMotion();
-  let stageElapsed = 0;
-  const STAGE_MS = 2800;
-  let lastTs = performance.now();
-
-  if (paused) pauseBtn.textContent = 'Play';
-
-  function renderStage(idx: number, phase: number): void {
-    const st = HERO_STAGES[idx];
-    pillBtns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
-
-    leftVal.textContent = `${st.throughput.toLocaleString('en-US')} tok/s`;
-    leftTag.textContent = st.throughputTag;
-
-    rightVal.textContent = `${st.goodput}%`;
-    rightVal.classList.toggle('is-warn', st.goodputTone === 'warn');
-    rightVal.classList.toggle('is-danger', st.goodputTone === 'danger');
-
-    rightTag.textContent = st.goodputTag;
-    rightTag.classList.toggle('is-warn', st.goodputTone === 'warn');
-    rightTag.classList.toggle('is-danger', st.goodputTone === 'danger');
-    rightPanel.classList.toggle('is-alert', st.goodputTone === 'danger');
-
-    // Animate curve smoothly toward stage's target progress
-    const prevProg = idx === 0 ? 0.12 : HERO_STAGES[idx - 1].curveProgress;
-    const ease = 1 - Math.pow(1 - Math.min(1, phase * 2.2), 3);
-    const prog = prevProg + (st.curveProgress - prevProg) * ease;
-    const sampled = sampleCurve(prog);
-    const dLine = sampled
-      .map(
-        (p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`,
-      )
-      .join(' ');
-    const last = sampled[sampled.length - 1];
-    const dArea = `${dLine} L${last[0].toFixed(1)},102 L16,102 Z`;
-    lineEl.setAttribute('d', dLine);
-    areaEl.setAttribute('d', dArea);
-    dotEl.setAttribute('cx', last[0].toFixed(1));
-    dotEl.setAttribute('cy', last[1].toFixed(1));
-    pulseRing.setAttribute('cx', last[0].toFixed(1));
-    pulseRing.setAttribute('cy', last[1].toFixed(1));
-    const pulseR = 7 + Math.sin(phase * Math.PI * 4) * 3.5;
-    pulseRing.setAttribute('r', pulseR.toFixed(1));
-
-    // Update user lanes with subtle streaming motion on active green bars
-    st.users.forEach((u, i) => {
-      const row = userRows[i];
-      const wave =
-        u.tone === 'ok' && !paused ? Math.sin(phase * Math.PI * 3 + i) * 6 : 0;
-      row.bar.style.width = `${Math.max(4, Math.min(100, u.fill + wave))}%`;
-      row.bar.className =
-        'hero-user-bar' +
-        (u.tone === 'slow'
-          ? ' is-slow'
-          : u.tone === 'stuck'
-            ? ' is-stuck'
+      gpNum.textContent = st.gp;
+      gpNum.className =
+        'hero-gp-num' +
+        (st.gpTone === 'warn'
+          ? ' is-warn'
+          : st.gpTone === 'danger'
+            ? ' is-danger'
             : '');
-      row.state.textContent = u.state;
-      row.state.className =
-        'hero-user-state' +
-        (u.tone === 'slow'
-          ? ' is-slow'
-          : u.tone === 'stuck'
-            ? ' is-stuck'
+      gpTag.textContent = st.gpTag;
+      gpTag.className =
+        'a-badge' +
+        (st.gpTone === 'warn'
+          ? ' is-warn'
+          : st.gpTone === 'danger'
+            ? ' is-danger'
             : '');
-    });
+      gpPanel.classList.toggle('is-alert', st.gpTone === 'danger');
 
-    const totalPct = ((idx + phase) / HERO_STAGES.length) * 100;
-    progressFill.style.width = `${totalPct.toFixed(1)}%`;
-  }
+      st.users.forEach((u, i) => {
+        const wave =
+          u.tone === 'ok' && !isPaused
+            ? Math.sin(local * Math.PI * 3 + i) * 5
+            : 0;
+        userRows[i].bar.style.width =
+          `${Math.max(4, Math.min(100, u.fill + wave))}%`;
+        userRows[i].bar.className =
+          'hero-user-bar' +
+          (u.tone === 'slow'
+            ? ' is-slow'
+            : u.tone === 'stuck'
+              ? ' is-stuck'
+              : '');
+        userRows[i].state.textContent = u.state;
+        userRows[i].state.className =
+          'hero-user-state' +
+          (u.tone === 'slow'
+            ? ' is-slow'
+            : u.tone === 'stuck'
+              ? ' is-stuck'
+              : '');
+      });
+      progFill.style.width = `${(progress * 100).toFixed(1)}%`;
+    },
+    0.84,
+  );
 
-  function loop(now: number): void {
-    const dt = Math.min(64, now - lastTs);
-    lastTs = now;
-    if (!paused) {
-      stageElapsed += dt;
-      if (stageElapsed >= STAGE_MS) {
-        stageElapsed = 0;
-        stageIdx = (stageIdx + 1) % HERO_STAGES.length;
-      }
-      renderStage(stageIdx, stageElapsed / STAGE_MS);
-    }
-    requestAnimationFrame(loop);
-  }
-
-  pauseBtn.addEventListener('click', () => {
-    paused = !paused;
-    pauseBtn.textContent = paused ? 'Play' : 'Pause';
-    lastTs = performance.now();
-  });
-
-  renderStage(stageIdx, paused ? 1 : 0);
-  requestAnimationFrame(loop);
+  pillBtns.forEach((b, idx) =>
+    b.addEventListener('click', () => ctrl.setProgress((idx + 0.02) / 3)),
+  );
+  controls.append(pillsWrap, ctrl.pauseBtn);
+  top.append(title, controls);
+  root.append(top, stack, progTrack);
 }
 
 /* =========================================================================
- * CHART 1: Prompt-Length Tail & Survival Curve + Interactive 5s L4 Ceiling
+ * 2. WHAT IS vLLM: Naive One-at-a-Time vs. Continuous Batching + PagedAttention
  * ========================================================================= */
-const SURVIVAL_POINTS = [
-  { tokens: 0, pct: 100, label: '0' },
-  { tokens: 4096, pct: 53.2, label: '4k' },
-  { tokens: 16384, pct: 37.2, label: '16k' },
-  { tokens: 20000, pct: 35.3, label: '20k' },
-  { tokens: 32768, pct: 30.2, label: '32k' },
-  { tokens: 65536, pct: 21.1, label: '64k' },
-  { tokens: 131072, pct: 8.6, label: '128k' },
-  { tokens: 200000, pct: 1.6, label: '200k' },
-  { tokens: 262144, pct: 0, label: '262k' },
-];
+function mountVllmBatching(root: HTMLElement): void {
+  root.innerHTML = '';
 
-function interpSurvival(tokens: number): number {
-  if (tokens <= 0) return 100;
-  if (tokens >= 262144) return 0;
-  for (let i = 0; i < SURVIVAL_POINTS.length - 1; i += 1) {
-    const a = SURVIVAL_POINTS[i];
-    const b = SURVIVAL_POINTS[i + 1];
-    if (tokens >= a.tokens && tokens <= b.tokens) {
-      const t = (tokens - a.tokens) / (b.tokens - a.tokens);
-      return a.pct + t * (b.pct - a.pct);
+  const top = el('div', 'anim-top');
+  const title = el('p', 'anim-title', 'How vLLM Serves Multiple Users at Once');
+  const grid = el('div', 'anim-two-col');
+
+  // Left: Naive one-at-a-time
+  const naive = el('div', 'anim-subcard');
+  naive.innerHTML = `
+    <div class="anim-subcard-head">
+      <span>Naive Serving</span>
+      <span class="a-badge is-warn">Users wait in line</span>
+    </div>
+    <div class="hero-users-list" data-naive-users></div>
+    <div class="kv-strip">
+      <span class="kv-strip-label">VRAM</span>
+      <span class="kv-page is-u1"></span>
+      <span class="kv-page is-u1"></span>
+      <span class="kv-page is-waste"></span>
+      <span class="kv-page is-waste"></span>
+      <span class="kv-page is-waste"></span>
+      <span class="kv-page is-waste"></span>
+    </div>
+  `;
+
+  // Right: vLLM continuous batching + PagedAttention
+  const vllm = el('div', 'anim-subcard is-highlight');
+  vllm.innerHTML = `
+    <div class="anim-subcard-head">
+      <span>vLLM (Continuous Batching)</span>
+      <span class="a-badge">All users active</span>
+    </div>
+    <div class="hero-users-list" data-vllm-users></div>
+    <div class="kv-strip">
+      <span class="kv-strip-label">Paged</span>
+      <span class="kv-page is-u1"></span>
+      <span class="kv-page is-u2"></span>
+      <span class="kv-page is-u3"></span>
+      <span class="kv-page is-u1"></span>
+      <span class="kv-page is-u2"></span>
+      <span class="kv-page is-u3"></span>
+    </div>
+  `;
+
+  const makeRows = (container: HTMLElement) => {
+    const out: Array<{ bar: HTMLElement; state: HTMLElement }> = [];
+    for (let i = 0; i < 3; i += 1) {
+      const r = el('div', 'hero-user-row');
+      r.append(el('span', 'hero-user-name', `User ${i + 1}`));
+      const t = el('div', 'hero-user-track');
+      const b = el('div', 'hero-user-bar');
+      t.append(b);
+      const s = el('span', 'hero-user-state', 'Running');
+      r.append(t, s);
+      container.append(r);
+      out.push({ bar: b, state: s });
     }
-  }
-  return 0;
-}
+    return out;
+  };
 
-function mountTailCeiling(root: HTMLElement): void {
-  const body = root.querySelector('.vllm-viz-body') as HTMLElement | null;
-  if (!body) return;
-  body.innerHTML = '';
+  const naiveRows = makeRows(naive.querySelector('[data-naive-users]')!);
+  const vllmRows = makeRows(vllm.querySelector('[data-vllm-users]')!);
+  grid.append(naive, vllm);
 
-  let prefillRate = 4400;
-  let sloSec = 5;
-  let activeIdx = 4; // 32k milestone
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
 
-  const controls = el('div', 'viz-controls');
-
-  const sliderWrap = el('div', 'viz-slider-wrap');
-  const sliderLabel = el('label', 'viz-control-label', 'Prefill speed');
-  sliderLabel.htmlFor = 'tail-prefill-slider';
-  const slider = el('input', 'viz-slider');
-  slider.id = 'tail-prefill-slider';
-  slider.type = 'range';
-  slider.min = '3000';
-  slider.max = '10000';
-  slider.step = '100';
-  slider.value = String(prefillRate);
-  const sliderVal = el('span', 'viz-slider-val', '4,400 tok/s');
-  sliderWrap.append(sliderLabel, slider, sliderVal);
-
-  const sloGroup = el('div', 'viz-control-group');
-  const sloLabel = el('span', 'viz-control-label', 'TTFT target');
-  const sloSeg = el('div', 'viz-segmented');
-  sloSeg.setAttribute('role', 'group');
-  sloSeg.setAttribute('aria-label', 'TTFT target');
-  const sloButtons: HTMLButtonElement[] = [];
-  for (const sec of [5, 10]) {
-    const btn = el('button', 'viz-btn', `${sec} s`);
-    btn.type = 'button';
-    btn.setAttribute('aria-pressed', String(sec === sloSec));
-    btn.addEventListener('click', () => {
-      sloSec = sec;
-      for (const b of sloButtons) {
-        b.setAttribute('aria-pressed', String(b === btn));
-      }
-      render();
-    });
-    sloButtons.push(btn);
-    sloSeg.append(btn);
-  }
-  sloGroup.append(sloLabel, sloSeg);
-
-  const presetGroup = el('div', 'viz-control-group');
-  const presets = [
-    { label: 'Heavy prompt (3.0k)', rate: 3000 },
-    { label: 'Typical 2× L4 (4.4k)', rate: 4400 },
-    { label: '2× faster GPU (9.0k)', rate: 9000 },
-  ];
-  for (const preset of presets) {
-    const btn = el('button', 'viz-btn-ghost', preset.label);
-    btn.type = 'button';
-    btn.addEventListener('click', () => {
-      prefillRate = preset.rate;
-      slider.value = String(prefillRate);
-      render();
-    });
-    presetGroup.append(btn);
-  }
-
-  controls.append(sliderWrap, sloGroup, presetGroup);
-
-  const kpiRow = el('div', 'viz-kpi-row');
-  const kpiMax = el('div', 'viz-kpi');
-  const kpiFail = el('div', 'viz-kpi is-danger');
-  const kpiPoint = el('div', 'viz-kpi is-ok');
-  kpiRow.append(kpiMax, kpiFail, kpiPoint);
-
-  const stage = el('div', 'viz-svg-stage');
-  const liveNote = el('p', 'sr-only');
-  liveNote.setAttribute('aria-live', 'polite');
-
-  body.append(controls, kpiRow, stage, liveNote);
-
-  const W = 680;
-  const H = 260;
-  const pad = { top: 24, right: 24, bottom: 42, left: 48 };
-  const plotW = W - pad.left - pad.right;
-  const plotH = H - pad.top - pad.bottom;
-
-  const xPos = (tokens: number) =>
-    pad.left + Math.pow(Math.min(tokens, 262144) / 262144, 0.56) * plotW;
-  const yPos = (pct: number) => pad.top + (1 - pct / 100) * plotH;
-
-  function render(): void {
-    const maxTokens = Math.min(262144, prefillRate * sloSec);
-    const impossiblePct = interpSurvival(maxTokens);
-    const milestone = SURVIVAL_POINTS[activeIdx];
-
-    sliderVal.textContent = `${prefillRate.toLocaleString('en-US')} tok/s`;
-
-    kpiMax.innerHTML = `
-      <div class="viz-kpi-label">Max uncached prompt</div>
-      <div class="viz-kpi-value">${fmtTokens(maxTokens)} tokens</div>
-      <div class="viz-kpi-sub">Within ${sloSec} s at zero queue</div>
-    `;
-    kpiFail.innerHTML = `
-      <div class="viz-kpi-label">Can’t pass uncached</div>
-      <div class="viz-kpi-value">${impossiblePct.toFixed(1)}%</div>
-      <div class="viz-kpi-sub">Of prompts exceed ${fmtTokens(maxTokens)}</div>
-    `;
-    kpiPoint.innerHTML = `
-      <div class="viz-kpi-label">Selected point</div>
-      <div class="viz-kpi-value">${milestone.pct.toFixed(0)}% &gt; ${milestone.label}</div>
-      <div class="viz-kpi-sub">~${(milestone.tokens / prefillRate).toFixed(1)} s uncached TTFT</div>
-    `;
-    liveNote.textContent = `At ${prefillRate} tokens per second and a ${sloSec} second TTFT target, the maximum uncached prompt is ${Math.round(maxTokens)} tokens, leaving ${impossiblePct.toFixed(1)} percent of prompts unable to pass without prefix caching.`;
-
-    stage.innerHTML = '';
-    const svg = svgEl('svg', {
-      viewBox: `0 0 ${W} ${H}`,
-      role: 'group',
-      'aria-label':
-        'Prompt length survival curve showing share of traffic exceeding each token length relative to the uncached prefill ceiling.',
-    });
-
-    for (const pct of [0, 25, 50, 75, 100]) {
-      const y = yPos(pct);
-      svg.append(
-        svgEl('line', {
-          x1: pad.left,
-          y1: y,
-          x2: W - pad.right,
-          y2: y,
-          stroke: pct === 0 ? '#bac4b8' : '#e7eae2',
-          'stroke-width': 1,
-        }),
-        svgEl(
-          'text',
-          {
-            x: pad.left - 8,
-            y: y + 4,
-            'text-anchor': 'end',
-            fill: '#4d5a51',
-            'font-size': 10.5,
-          },
-          `${pct}%`,
-        ),
-      );
-    }
-
-    const cx = xPos(maxTokens);
-    const cy = yPos(impossiblePct);
-
-    const rightPts: Array<[number, number]> = [
-      [cx, yPos(0)],
-      [cx, cy],
-    ];
-    for (const pt of SURVIVAL_POINTS) {
-      if (pt.tokens > maxTokens) {
-        rightPts.push([xPos(pt.tokens), yPos(pt.pct)]);
-      }
-    }
-    rightPts.push([xPos(262144), yPos(0)]);
-    svg.append(
-      svgEl('path', {
-        d:
-          rightPts
-            .map(
-              (p, i) =>
-                `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`,
-            )
-            .join(' ') + ' Z',
-        fill: '#9e3521',
-        'fill-opacity': 0.14,
-      }),
-    );
-
-    const leftPts: Array<[number, number]> = [[xPos(0), yPos(0)]];
-    for (const pt of SURVIVAL_POINTS) {
-      if (pt.tokens < maxTokens) {
-        leftPts.push([xPos(pt.tokens), yPos(pt.pct)]);
-      }
-    }
-    leftPts.push([cx, cy], [cx, yPos(0)]);
-    svg.append(
-      svgEl('path', {
-        d:
-          leftPts
-            .map(
-              (p, i) =>
-                `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`,
-            )
-            .join(' ') + ' Z',
-        fill: '#285542',
-        'fill-opacity': 0.1,
-      }),
-    );
-
-    svg.append(
-      svgEl('path', {
-        d: SURVIVAL_POINTS.map(
-          (pt, i) =>
-            `${i === 0 ? 'M' : 'L'}${xPos(pt.tokens).toFixed(1)},${yPos(pt.pct).toFixed(1)}`,
-        ).join(' '),
-        fill: 'none',
-        stroke: '#285542',
-        'stroke-width': 2.5,
-      }),
-    );
-
-    svg.append(
-      svgEl('line', {
-        x1: cx,
-        y1: pad.top,
-        x2: cx,
-        y2: yPos(0),
-        stroke: '#9e3521',
-        'stroke-width': 2,
-        'stroke-dasharray': '5 4',
-      }),
-      svgEl('circle', {
-        cx,
-        cy,
-        r: 4.5,
-        fill: '#9e3521',
-        stroke: '#ffffff',
-        'stroke-width': 1.5,
-      }),
-    );
-
-    const anchorRight = cx > W - 210;
-    svg.append(
-      svgEl(
-        'text',
-        {
-          x: anchorRight ? cx - 8 : cx + 8,
-          y: pad.top + 12,
-          'text-anchor': anchorRight ? 'end' : 'start',
-          fill: '#9e3521',
-          'font-size': 11,
-          'font-weight': 700,
-        },
-        `${sloSec}s ceiling: ${fmtTokens(maxTokens)} (${impossiblePct.toFixed(1)}% unreachable)`,
-      ),
-    );
-
-    for (const idx of [1, 2, 4, 5, 6, 7, 8]) {
-      const pt = SURVIVAL_POINTS[idx];
-      const x = xPos(pt.tokens);
-      svg.append(
-        svgEl('line', {
-          x1: x,
-          y1: yPos(0),
-          x2: x,
-          y2: yPos(0) + 5,
-          stroke: '#8a998f',
-          'stroke-width': 1,
-        }),
-        svgEl(
-          'text',
-          {
-            x,
-            y: yPos(0) + 18,
-            'text-anchor': 'middle',
-            fill: '#4d5a51',
-            'font-size': 10,
-          },
-          pt.label,
-        ),
-      );
-    }
-
-    svg.append(
-      svgEl(
-        'text',
-        {
-          x: pad.left + plotW / 2,
-          y: H - 5,
-          'text-anchor': 'middle',
-          fill: '#4d5a51',
-          'font-size': 10.5,
-          'font-weight': 600,
-        },
-        'Prompt length (tokens · click any point to inspect)',
-      ),
-    );
-
-    SURVIVAL_POINTS.forEach((pt, idx) => {
-      if (idx === 0 || idx === SURVIVAL_POINTS.length - 1) return;
-      const x = xPos(pt.tokens);
-      const y = yPos(pt.pct);
-      const isSelected = idx === activeIdx;
-      const exceeds = pt.tokens > maxTokens;
-
-      const dot = svgEl('circle', {
-        cx: x,
-        cy: y,
-        r: isSelected ? 6 : 4,
-        fill: exceeds ? '#9e3521' : '#285542',
-        stroke: '#ffffff',
-        'stroke-width': isSelected ? 2 : 1.5,
-        class: 'viz-svg-point',
-        tabindex: 0,
-        role: 'button',
-        'aria-label': `Prompts longer than ${pt.label} tokens: ${pt.pct}% of traffic`,
+  const ctrl = runLoop(
+    root,
+    6500,
+    (p) => {
+      // Naive: User 1 runs 0..0.45, User 2 runs 0.45..0.8, User 3 waits until 0.8
+      const n1 = Math.min(100, (p / 0.42) * 100);
+      const n2 = p < 0.45 ? 0 : Math.min(100, ((p - 0.45) / 0.35) * 100);
+      const n3 = p < 0.82 ? 0 : Math.min(100, ((p - 0.82) / 0.18) * 100);
+      const nVals = [n1, n2, n3];
+      nVals.forEach((v, i) => {
+        naiveRows[i].bar.style.width = `${Math.max(4, v)}%`;
+        naiveRows[i].bar.className =
+          'hero-user-bar' + (v === 0 ? ' is-stuck' : '');
+        naiveRows[i].state.textContent =
+          v >= 99 ? 'Done ✓' : v > 0 ? 'Running' : 'Waiting';
+        naiveRows[i].state.className =
+          'hero-user-state' + (v === 0 ? ' is-stuck' : '');
       });
-      const select = () => {
-        activeIdx = idx;
-        render();
-      };
-      dot.addEventListener('click', select);
-      dot.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          select();
-        }
+
+      // vLLM: all 3 stream together; User 2 finishes early and User 4/new slot fills smoothly
+      const v1 = Math.min(100, (p / 0.72) * 100);
+      const v2 = Math.min(100, ((p + 0.08) / 0.56) * 100);
+      const v3 = p < 0.12 ? 0 : Math.min(100, ((p - 0.12) / 0.68) * 100);
+      [v1, v2, v3].forEach((v, i) => {
+        vllmRows[i].bar.style.width = `${Math.max(4, v)}%`;
+        vllmRows[i].bar.className = 'hero-user-bar';
+        vllmRows[i].state.textContent = v >= 99 ? 'Done ✓' : 'Streaming';
+        vllmRows[i].state.className = 'hero-user-state';
       });
-      svg.append(dot);
-    });
+      progFill.style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    0.55,
+  );
 
-    stage.append(svg);
-  }
-
-  slider.addEventListener('input', () => {
-    prefillRate = Number(slider.value);
-    render();
-  });
-
-  render();
+  top.append(title, ctrl.pauseBtn);
+  root.append(top, grid, progTrack);
 }
 
 /* =========================================================================
- * CHART 2: Bimodal Inversion + Burstiness Arrival Visualizer
+ * 3. PREFILL, DECODE & KV CACHE (3-phase loop)
+ * ========================================================================= */
+function mountPrefillDecodeKv(root: HTMLElement): void {
+  root.innerHTML = '';
+
+  const top = el('div', 'anim-top');
+  const title = el('p', 'anim-title', 'Prefill, Decode, and Prefix Caching');
+  const controls = el('div', 'anim-controls');
+  const badge = el('span', 'a-badge', 'Phase 1 · Prefill');
+
+  const surface = el('div', 'anim-surface');
+  const promptRow = el('div', 'token-row');
+  const promptLbl = el('span', 'kv-strip-label', 'Prompt:');
+  const promptWords = [
+    'Summarize',
+    'this',
+    '40-page',
+    'contract',
+    'for',
+    'risks',
+  ];
+  const promptChips = promptWords.map((w) => el('span', 'tok-chip', w));
+  promptRow.append(promptLbl, ...promptChips);
+
+  const kvStrip = el('div', 'kv-strip');
+  kvStrip.style.margin = '12px 0';
+  const kvLbl = el('span', 'kv-strip-label', 'KV Cache (working notes)');
+  const kvPages = Array.from({ length: 6 }, () => el('span', 'kv-page'));
+  kvStrip.append(kvLbl, ...kvPages);
+
+  const outRow = el('div', 'token-row');
+  const outLbl = el('span', 'kv-strip-label', 'Answer:');
+  const outWords = ['Key', 'risks', 'include', 'indemnity', 'caps…'];
+  const outChips = outWords.map((w) => el('span', 'tok-chip', w));
+  outRow.append(outLbl, ...outChips);
+
+  const note = el('p', 'anim-caption');
+  surface.append(promptRow, kvStrip, outRow, note);
+
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
+
+  const ctrl = runLoop(
+    root,
+    8400,
+    (p) => {
+      if (p < 0.34) {
+        // Phase 1: Prefill (all prompt tokens fire in parallel, filling KV cache)
+        const local = p / 0.34;
+        badge.textContent = '1 · Prefill (read prompt in parallel)';
+        badge.className = 'a-badge';
+        promptChips.forEach((c) => {
+          c.className = 'tok-chip is-prefill';
+        });
+        const filled = Math.ceil(local * 6);
+        kvPages.forEach((pg, i) => {
+          pg.className = 'kv-page' + (i < filled ? ' is-u1' : '');
+        });
+        outChips.forEach((c, i) => {
+          c.className =
+            'tok-chip' + (local > 0.8 && i === 0 ? ' is-decode' : '');
+        });
+        note.textContent =
+          'Prefill reads the entire prompt in one heavy parallel pass and saves its working notes into GPU memory (the KV cache).';
+      } else if (p < 0.72) {
+        // Phase 2: Decode (reads KV cache, emits output tokens one-by-one)
+        const local = (p - 0.34) / 0.38;
+        const shown = Math.max(
+          1,
+          Math.min(outChips.length, Math.ceil(local * outChips.length)),
+        );
+        badge.textContent = '2 · Decode (write one token at a time)';
+        badge.className = 'a-badge';
+        promptChips.forEach((c) => {
+          c.className = 'tok-chip';
+        });
+        kvPages.forEach((pg) => {
+          pg.className = 'kv-page is-u1';
+        });
+        outChips.forEach((c, i) => {
+          c.className = 'tok-chip' + (i < shown ? ' is-decode' : '');
+        });
+        note.textContent =
+          'Decode reuses the saved KV cache instead of re-reading the prompt, generating the answer one token at a time.';
+      } else {
+        // Phase 3: Prefix Cache Hit (second prompt reuses first 4 cached blocks!)
+        const local = (p - 0.72) / 0.28;
+        badge.textContent = '3 · Prefix Cache Hit (skip redundant prefill)';
+        badge.className = 'a-badge';
+        promptChips.forEach((c, i) => {
+          c.className = i < 4 ? 'tok-chip is-cached' : 'tok-chip is-prefill';
+        });
+        kvPages.forEach((pg, i) => {
+          pg.className = i < 4 ? 'kv-page is-u3' : 'kv-page is-u1';
+        });
+        outChips.forEach((c, i) => {
+          c.className =
+            'tok-chip' + (i < Math.ceil(local * 3) ? ' is-decode' : '');
+        });
+        note.textContent =
+          'When a follow-up request shares the same opening prompt, prefix caching reuses the green KV blocks and jumps straight to answering.';
+      }
+      progFill.style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    0.52,
+  );
+
+  controls.append(badge, ctrl.pauseBtn);
+  top.append(title, controls);
+  root.append(top, surface, progTrack);
+}
+
+/* =========================================================================
+ * 4. TTFT, TPOT & GOODPUT (3 requests racing both latency targets)
+ * ========================================================================= */
+function mountTtftTpotGoodput(root: HTMLElement): void {
+  root.innerHTML = '';
+
+  const top = el('div', 'anim-top');
+  const title = el(
+    'p',
+    'anim-title',
+    'Why Goodput Requires Both Fast Start and Smooth Streaming',
+  );
+
+  const surface = el('div', 'anim-surface');
+  const rowsData = [
+    {
+      name: 'Req A',
+      waitEnd: 0.16,
+      streamRate: 1.4,
+      verdict: 'Goodput ✓',
+      tone: 'ok' as const,
+      detail: 'Starts in 1.2 s · streams smoothly',
+    },
+    {
+      name: 'Req B',
+      waitEnd: 0.14,
+      streamRate: 0.25,
+      verdict: 'Fails TPOT ✗',
+      tone: 'danger' as const,
+      detail: 'Starts in 1.0 s · freezes between words',
+    },
+    {
+      name: 'Req C',
+      waitEnd: 0.68,
+      streamRate: 1.4,
+      verdict: 'Fails TTFT ✗',
+      tone: 'danger' as const,
+      detail: 'Waits 18 s · streams fast too late',
+    },
+  ];
+
+  const list = el('div', 'race-list');
+  const rowEls = rowsData.map((r) => {
+    const wrap = el('div');
+    const row = el('div', 'race-row');
+    const lbl = el('strong', '', r.name);
+    const track = el('div', 'race-track');
+    // 5s TTFT marker at 35% of the bar
+    const marker = el('div');
+    marker.style.cssText =
+      'position:absolute;left:35%;top:0;bottom:0;width:2px;background:#25352e;opacity:0.45;z-index:2;';
+    const waitSeg = el('div');
+    waitSeg.style.cssText =
+      'position:absolute;left:0;top:0;bottom:0;background:#d8cfc6;';
+    const streamSeg = el('div');
+    streamSeg.style.cssText =
+      'position:absolute;top:0;bottom:0;border-radius:0 4px 4px 0;';
+    track.append(waitSeg, streamSeg, marker);
+    const verdict = el('span', 'a-badge', r.verdict);
+    row.append(lbl, track, verdict);
+    const sub = el('div', 'anim-caption', r.detail);
+    sub.style.marginTop = '3px';
+    wrap.append(row, sub);
+    list.append(wrap);
+    return { r, waitSeg, streamSeg, verdict };
+  });
+
+  const legend = el('p', 'anim-caption');
+  legend.innerHTML =
+    'Gray bar = waiting for first token (<strong>TTFT</strong>; dark line marks the <strong>5 s</strong> limit). Colored bar = streaming output tokens (<strong>TPOT</strong>; target ≤ 33 ms/tok).';
+
+  surface.append(list, legend);
+
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
+
+  const ctrl = runLoop(
+    root,
+    7200,
+    (p) => {
+      const t = Math.min(1, p * 1.12);
+      rowEls.forEach(({ r, waitSeg, streamSeg, verdict }) => {
+        const waitShown = Math.min(t, r.waitEnd) * 100;
+        waitSeg.style.width = `${waitShown.toFixed(1)}%`;
+
+        const streamElapsed = Math.max(0, t - r.waitEnd);
+        const maxStreamWidth = 100 - r.waitEnd * 100;
+        let streamW = Math.min(
+          maxStreamWidth,
+          streamElapsed * r.streamRate * 100,
+        );
+        // Make Req B visually stutter in discrete chunks
+        if (r.name === 'Req B') {
+          streamW = Math.floor(streamW / 6) * 6;
+        }
+        streamSeg.style.left = `${(r.waitEnd * 100).toFixed(1)}%`;
+        streamSeg.style.width = `${streamW.toFixed(1)}%`;
+        streamSeg.style.background =
+          r.tone === 'ok'
+            ? '#285542'
+            : r.name === 'Req B'
+              ? '#9e3521'
+              : '#b86b35';
+
+        verdict.className =
+          'a-badge' + (r.tone === 'danger' ? ' is-danger' : '');
+      });
+      progFill.style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    0.85,
+  );
+
+  top.append(title, ctrl.pauseBtn);
+  root.append(top, surface, progTrack);
+}
+
+/* =========================================================================
+ * 5. FULL 10-MINUTE PRODUCTION TRAFFIC ANIMATION (~331 prompts @ 0.552 RPS)
  * ========================================================================= */
 function mulberry32(seed: number): () => number {
   let t = seed >>> 0;
@@ -740,8 +628,9 @@ function mulberry32(seed: number): () => number {
 
 function sampleGamma(shape: number, rng: () => number): number {
   if (shape < 1) {
-    const u = Math.max(1e-9, rng());
-    return sampleGamma(shape + 1, rng) * Math.pow(u, 1 / shape);
+    return (
+      sampleGamma(shape + 1, rng) * Math.pow(Math.max(1e-9, rng()), 1 / shape)
+    );
   }
   const d = shape - 1 / 3;
   const c = 1 / Math.sqrt(9 * d);
@@ -749,9 +638,9 @@ function sampleGamma(shape: number, rng: () => number): number {
     let x = 0;
     let v = 0;
     do {
-      const u1 = Math.max(1e-9, rng());
-      const u2 = rng();
-      x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      x =
+        Math.sqrt(-2 * Math.log(Math.max(1e-9, rng()))) *
+        Math.cos(2 * Math.PI * rng());
       v = 1 + c * x;
     } while (v <= 0);
     v = v * v * v;
@@ -761,1145 +650,558 @@ function sampleGamma(shape: number, rng: () => number): number {
   }
 }
 
-interface ArrivalEvent {
-  t: number;
-  tokens: number;
+interface ProdReq {
+  t: number; // 0..600s
+  inTok: number;
+  outTok: number;
   isLong: boolean;
 }
 
-function generateArrivals(burstiness: number): ArrivalEvent[] {
-  const rng = mulberry32(4207);
-  const events: ArrivalEvent[] = [];
-  const rate = 0.22;
-  let t = 1.5;
-  while (t < 118) {
-    const gap = sampleGamma(burstiness, rng) / burstiness / rate;
-    t += gap;
-    if (t >= 118) break;
-    const u = rng();
-    const isLong = u > 0.7;
-    const tokens = isLong
-      ? Math.round(36000 + Math.pow(rng(), 1.4) * 184000)
-      : Math.round(250 + Math.pow(rng(), 1.8) * 19000);
-    events.push({ t, tokens, isLong });
+function buildTenMinTraffic(): ProdReq[] {
+  const rng = mulberry32(202701);
+  const items: ProdReq[] = [];
+  const rate = 0.552; // full production mean RPS (~331 prompts in 600s)
+  let t = 0.8;
+  while (t < 600) {
+    t += sampleGamma(0.6, rng) / 0.6 / rate;
+    if (t >= 600) break;
+    const isLong = rng() < 0.302;
+    const inTok = isLong
+      ? Math.round(33000 + Math.pow(rng(), 1.35) * 185000)
+      : Math.round(250 + Math.pow(rng(), 1.9) * 18000);
+    // Negative correlation: short prompts produce longer outputs
+    const outTok = isLong
+      ? Math.round(120 + rng() * 900)
+      : Math.round(300 + Math.pow(rng(), 1.3) * 1900);
+    items.push({ t, inTok, outTok, isLong });
   }
-  return events;
+  return items;
 }
 
-function mountBimodalBurst(root: HTMLElement): void {
-  const body = root.querySelector('.vllm-viz-body') as HTMLElement | null;
-  if (!body) return;
-  body.innerHTML = '';
+function mountTrafficShape(root: HTMLElement): void {
+  root.innerHTML = '';
 
-  const rpsPresets = [
-    {
-      rps: 0.025,
-      inTokS: 859,
-      goodput: '52%',
-      status: 'Light load — long prompts still miss TTFT',
-      overload: false,
-    },
-    {
-      rps: 0.05,
-      inTokS: 1718,
-      goodput: '41%',
-      status: 'Bursts cause intermittent stalls',
-      overload: false,
-    },
-    {
-      rps: 0.1,
-      inTokS: 3436,
-      goodput: '5%',
-      status: 'Crosses the 2× L4 prefill wall — queues explode',
-      overload: true,
-    },
-    {
-      rps: 0.552,
-      inTokS: 18958,
-      goodput: 'Overloaded',
-      status: 'Production average — ~6× above a single 2× L4 server',
-      overload: true,
-    },
-  ];
-  let selectedRpsIdx = 2;
-  let burstMode: 'bursty' | 'poisson' = 'bursty';
-  let rafId: number | null = null;
-  let revealProgress = 1;
+  const requests = buildTenMinTraffic();
+  const top = el('div', 'anim-top');
+  const title = el('p', 'anim-title', '10 Minutes of Production Traffic');
+  const controls = el('div', 'anim-controls');
+  const clockBadge = el('span', 'a-badge', '0:00 / 10:00 · 0 reqs');
 
-  const legend = el('div', 'viz-legend');
+  const surface = el('div', 'anim-surface');
+  const legend = el('div', 'anim-legend');
   legend.innerHTML = `
-    <span class="viz-legend-item"><span class="viz-swatch viz-swatch-green"></span>Short prompts (≤ 32k tokens)</span>
-    <span class="viz-legend-item"><span class="viz-swatch viz-swatch-danger"></span>Long prompts (&gt; 32k tokens)</span>
+    <span class="anim-legend-item"><span class="anim-swatch" style="background:#285542"></span>Short prompts (≤ 32k tokens)</span>
+    <span class="anim-legend-item"><span class="anim-swatch" style="background:#9e3521"></span>Long prompts (&gt; 32k tokens)</span>
   `;
 
-  const splitRows = [
-    {
-      label: 'Requests',
-      shortPct: 70,
-      longPct: 30,
-      shortText: '70%',
-      longText: '30%',
-    },
-    {
-      label: 'Output tokens',
-      shortPct: 75.3,
-      longPct: 24.7,
-      shortText: '75%',
-      longText: '25%',
-    },
-    {
-      label: 'Input tokens',
-      shortPct: 6,
-      longPct: 94,
-      shortText: '6%',
-      longText: '94%',
-    },
-  ];
-  const bimodalGrid = el('div', 'viz-bimodal-grid');
-  for (const row of splitRows) {
-    const r = el('div', 'viz-split-row');
-    const lbl = el('div', 'viz-split-label', row.label);
-    const bar = el('div', 'viz-split-bar');
-    bar.setAttribute(
-      'aria-label',
-      `${row.label}: ${row.shortText} short prompts, ${row.longText} long prompts`,
-    );
-    const s = el('div', 'viz-split-short', row.shortText);
-    s.style.width = `${row.shortPct}%`;
-    const l = el('div', 'viz-split-long', row.longText);
-    l.style.width = `${row.longPct}%`;
-    bar.append(s, l);
-    r.append(lbl, bar);
-    bimodalGrid.append(r);
-  }
-
-  const capBox = el('div', 'viz-capacity-box');
-  const capTop = el('div', 'viz-capacity-top');
-  const capLabel = el(
-    'span',
-    'viz-control-label',
-    'Incoming prompt load vs. 2× L4 prefill capacity',
-  );
-  const rpsSeg = el('div', 'viz-segmented');
-  rpsSeg.setAttribute('role', 'group');
-  rpsSeg.setAttribute('aria-label', 'Select arrival rate');
-  const rpsBtns: HTMLButtonElement[] = [];
-  rpsPresets.forEach((p, idx) => {
-    const b = el('button', 'viz-btn', `${p.rps} RPS`);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(idx === selectedRpsIdx));
-    b.addEventListener('click', () => {
-      selectedRpsIdx = idx;
-      rpsBtns.forEach((btn, i) =>
-        btn.setAttribute('aria-pressed', String(i === selectedRpsIdx)),
-      );
-      renderCapacity();
-    });
-    rpsBtns.push(b);
-    rpsSeg.append(b);
-  });
-  capTop.append(capLabel, rpsSeg);
-
-  const meterTrack = el('div', 'viz-meter-track');
-  const meterFill = el('div', 'viz-meter-fill');
-  const meterCeiling = el('div', 'viz-meter-ceiling');
-  meterCeiling.style.left = '53%';
-  meterTrack.append(meterFill, meterCeiling);
-
-  const capReadout = el('div', 'viz-kpi-sub');
-  capReadout.style.marginTop = '8px';
-  capBox.append(capTop, meterTrack, capReadout);
-
-  const burstControls = el('div', 'viz-controls');
-  burstControls.style.marginTop = '16px';
-  const burstGroup = el('div', 'viz-control-group');
-  const burstLbl = el('span', 'viz-control-label', 'Arrival pattern');
-  const burstSeg = el('div', 'viz-segmented');
-  burstSeg.setAttribute('role', 'group');
-  burstSeg.setAttribute('aria-label', 'Arrival pattern');
-  const btnBursty = el('button', 'viz-btn', 'Real traffic (bursty)');
-  btnBursty.type = 'button';
-  btnBursty.setAttribute('aria-pressed', 'true');
-  const btnPoisson = el('button', 'viz-btn', 'Steady Poisson');
-  btnPoisson.type = 'button';
-  btnPoisson.setAttribute('aria-pressed', 'false');
-  burstSeg.append(btnBursty, btnPoisson);
-  burstGroup.append(burstLbl, burstSeg);
-
-  const playBtn = el('button', 'viz-btn-action', 'Replay arrivals');
-  playBtn.type = 'button';
-  burstControls.append(burstGroup, playBtn);
-
-  const burstStage = el('div', 'viz-svg-stage');
-  const burstCaption = el('div', 'viz-kpi-sub');
-  burstCaption.style.marginTop = '6px';
-
-  body.append(
-    legend,
-    bimodalGrid,
-    capBox,
-    burstControls,
-    burstStage,
-    burstCaption,
-  );
-
-  const burstyEvents = generateArrivals(0.6);
-  const poissonEvents = generateArrivals(1.0);
-
-  function renderCapacity(): void {
-    const p = rpsPresets[selectedRpsIdx];
-    const pct = Math.min(100, (p.inTokS / 6000) * 100);
-    meterFill.style.width = `${pct.toFixed(1)}%`;
-    meterFill.classList.toggle('is-overload', p.overload);
-    capReadout.innerHTML = `<strong>${p.inTokS.toLocaleString('en-US')} input tok/s arriving</strong> · Goodput: <strong>${p.goodput}</strong> — ${p.status}.`;
-  }
-
-  function renderTimeline(): void {
-    const events = burstMode === 'bursty' ? burstyEvents : poissonEvents;
-    const W = 680;
-    const H = 160;
-    const pad = { top: 20, right: 20, bottom: 28, left: 44 };
-    const plotW = W - pad.left - pad.right;
-    const plotH = H - pad.top - pad.bottom;
-
-    burstStage.innerHTML = '';
-    const svg = svgEl('svg', {
-      viewBox: `0 0 ${W} ${H}`,
-      role: 'img',
-      'aria-label': `Request arrival timeline for ${burstMode === 'bursty' ? 'real bursty traffic' : 'steady Poisson traffic'}`,
-    });
-
-    for (const tok of [0, 100000, 200000]) {
-      const y = pad.top + (1 - tok / 220000) * plotH;
-      svg.append(
-        svgEl('line', {
-          x1: pad.left,
-          y1: y,
-          x2: W - pad.right,
-          y2: y,
-          stroke: tok === 0 ? '#bac4b8' : '#e7eae2',
-          'stroke-width': 1,
-        }),
-        svgEl(
-          'text',
-          {
-            x: pad.left - 8,
-            y: y + 3.5,
-            'text-anchor': 'end',
-            fill: '#4d5a51',
-            'font-size': 9.5,
-          },
-          tok === 0 ? '0' : `${tok / 1000}k`,
-        ),
-      );
-    }
-
-    const y32 = pad.top + (1 - 32768 / 220000) * plotH;
-    svg.append(
-      svgEl('line', {
-        x1: pad.left,
-        y1: y32,
-        x2: W - pad.right,
-        y2: y32,
-        stroke: '#8a998f',
-        'stroke-width': 1,
-        'stroke-dasharray': '3 3',
-      }),
-      svgEl(
-        'text',
-        {
-          x: W - pad.right,
-          y: y32 - 4,
-          'text-anchor': 'end',
-          fill: '#4d5a51',
-          'font-size': 9,
-        },
-        '32k split',
-      ),
-    );
-
-    const cutoffTime = revealProgress * 120;
-    let maxCluster = 0;
-    let maxClusterStart = 0;
-    for (let t0 = 0; t0 <= 105; t0 += 2) {
-      const c = events.filter((e) => e.t >= t0 && e.t < t0 + 15).length;
-      if (c > maxCluster) {
-        maxCluster = c;
-        maxClusterStart = t0;
-      }
-    }
-
-    if (burstMode === 'bursty' && cutoffTime >= maxClusterStart + 15) {
-      const bx1 = pad.left + (maxClusterStart / 120) * plotW;
-      const bw = (15 / 120) * plotW;
-      svg.append(
-        svgEl('rect', {
-          x: bx1,
-          y: pad.top,
-          width: bw,
-          height: plotH,
-          fill: '#9e3521',
-          'fill-opacity': 0.09,
-          rx: 3,
-        }),
-        svgEl(
-          'text',
-          {
-            x: bx1 + bw / 2,
-            y: pad.top + 11,
-            'text-anchor': 'middle',
-            fill: '#9e3521',
-            'font-size': 9.5,
-            'font-weight': 700,
-          },
-          `Burst (${maxCluster} reqs / 15s)`,
-        ),
-      );
-    }
-
-    for (const ev of events) {
-      if (ev.t > cutoffTime) continue;
-      const x = pad.left + (ev.t / 120) * plotW;
-      const barH = Math.max(4, (ev.tokens / 220000) * plotH);
-      const y = pad.top + plotH - barH;
-      svg.append(
-        svgEl('rect', {
-          x: x - 3,
-          y,
-          width: 6,
-          height: barH,
-          rx: 2,
-          fill: ev.isLong ? '#9e3521' : '#285542',
-        }),
-      );
-    }
-
-    for (const sec of [0, 30, 60, 90, 120]) {
-      const x = pad.left + (sec / 120) * plotW;
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x,
-            y: H - 6,
-            'text-anchor': 'middle',
-            fill: '#4d5a51',
-            'font-size': 9.5,
-          },
-          `${sec}s`,
-        ),
-      );
-    }
-
-    burstStage.append(svg);
-
-    burstCaption.innerHTML =
-      burstMode === 'bursty'
-        ? `<strong>Bursty traffic:</strong> Up to <strong>${maxCluster} requests</strong> arrive in a single 15-second wave, colliding inside GPU memory at once.`
-        : `<strong>Steady Poisson:</strong> Requests space themselves politely—making synthetic benchmarks look far healthier than production.`;
-  }
-
-  function startReplay(): void {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (prefersReducedMotion()) {
-      revealProgress = 1;
-      renderTimeline();
-      return;
-    }
-    revealProgress = 0;
-    const start = performance.now();
-    const duration = 2000;
-    const step = (now: number) => {
-      revealProgress = Math.min(1, (now - start) / duration);
-      renderTimeline();
-      if (revealProgress < 1) {
-        rafId = requestAnimationFrame(step);
-      } else {
-        rafId = null;
-      }
-    };
-    rafId = requestAnimationFrame(step);
-  }
-
-  btnBursty.addEventListener('click', () => {
-    burstMode = 'bursty';
-    btnBursty.setAttribute('aria-pressed', 'true');
-    btnPoisson.setAttribute('aria-pressed', 'false');
-    revealProgress = 1;
-    renderTimeline();
-  });
-  btnPoisson.addEventListener('click', () => {
-    burstMode = 'poisson';
-    btnBursty.setAttribute('aria-pressed', 'false');
-    btnPoisson.setAttribute('aria-pressed', 'true');
-    revealProgress = 1;
-    renderTimeline();
-  });
-  playBtn.addEventListener('click', startReplay);
-
-  renderCapacity();
-  renderTimeline();
-}
-
-/* =========================================================================
- * CHART 3: Production Prefix-Cache CDF vs. Baseline 2x L4 Hit Collapse
- * ========================================================================= */
-const PREFIX_CDF = [
-  { p: 0, rate: 0.0 },
-  { p: 42.75, rate: 0.0 },
-  { p: 45, rate: 0.3 },
-  { p: 50, rate: 15.2 },
-  { p: 60, rate: 34.2 },
-  { p: 70, rate: 42.6 },
-  { p: 80, rate: 61.18 },
-  { p: 90, rate: 79.5 },
-  { p: 95, rate: 86.2 },
-  { p: 99, rate: 96.6 },
-  { p: 100, rate: 97.2 },
-];
-
-function interpCdf(p: number): number {
-  for (let i = 0; i < PREFIX_CDF.length - 1; i += 1) {
-    const a = PREFIX_CDF[i];
-    const b = PREFIX_CDF[i + 1];
-    if (p >= a.p && p <= b.p) {
-      const t = (p - a.p) / (b.p - a.p);
-      return a.rate + t * (b.rate - a.rate);
-    }
-  }
-  return 0;
-}
-
-function mountPrefixCdf(root: HTMLElement): void {
-  const body = root.querySelector('.vllm-viz-body') as HTMLElement | null;
-  if (!body) return;
-  body.innerHTML = '';
-
-  let selectedP = 90;
-  let kvStep: 'req0' | 'req1' | 'floor' = 'req1';
-
-  const controls = el('div', 'viz-controls');
-  const sliderWrap = el('div', 'viz-slider-wrap');
-  const sLabel = el('label', 'viz-control-label', 'Inspect percentile');
-  sLabel.htmlFor = 'prefix-cdf-slider';
-  const slider = el('input', 'viz-slider');
-  slider.id = 'prefix-cdf-slider';
-  slider.type = 'range';
-  slider.min = '0';
-  slider.max = '100';
-  slider.step = '1';
-  slider.value = String(selectedP);
-  const sVal = el('span', 'viz-slider-val', 'P90 → 79.5%');
-  sliderWrap.append(sLabel, slider, sVal);
-  controls.append(sliderWrap);
-
-  const stage = el('div', 'viz-svg-stage');
-
-  const compare = el('div', 'viz-compare-bars');
-  const runs = [
-    { rps: '0.025 RPS', client: 23.4, server: 0.3 },
-    { rps: '0.05 RPS', client: 12.8, server: 0.1 },
-    { rps: '0.10 RPS', client: 20.6, server: 0.0 },
-  ];
-  for (const run of runs) {
-    const card = el('div', 'viz-compare-card');
-    card.innerHTML = `
-      <div class="viz-kpi-label">${run.rps}</div>
-      <div class="viz-mini-bar-row"><span>Shared prompts</span><strong>${run.client.toFixed(1)}%</strong></div>
-      <div class="viz-mini-track"><div class="viz-mini-fill" style="width:${run.client}%;background:#285542"></div></div>
-      <div class="viz-mini-bar-row"><span>Server cache hits</span><strong style="color:#9e3521">${run.server.toFixed(1)}%</strong></div>
-      <div class="viz-mini-track"><div class="viz-mini-fill" style="width:${Math.max(1.5, run.server)}%;background:#9e3521"></div></div>
-    `;
-    compare.append(card);
-  }
-
-  const kvBox = el('div', 'viz-kv-sim');
-  const kvTop = el('div', 'viz-capacity-top');
-  const kvTitle = el(
-    'span',
-    'viz-control-label',
-    'Why reuse vanishes inside a 267k-token KV pool',
-  );
-  const kvSeg = el('div', 'viz-segmented');
-  kvSeg.setAttribute('role', 'group');
-  kvSeg.setAttribute('aria-label', 'KV cache bottleneck scenario');
-
-  const kvButtons: Array<{ id: 'req0' | 'req1' | 'floor'; label: string }> = [
-    { id: 'req0', label: '1. Prompt A (144k)' },
-    { id: 'req1', label: '2. Prompt B (168k)' },
-    { id: 'floor', label: '3. Short prefix (900 tok)' },
-  ];
-  const btnNodes: HTMLButtonElement[] = [];
-  for (const item of kvButtons) {
-    const b = el('button', 'viz-btn', item.label);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(item.id === kvStep));
-    b.addEventListener('click', () => {
-      kvStep = item.id;
-      btnNodes.forEach((btn, idx) =>
-        btn.setAttribute('aria-pressed', String(kvButtons[idx].id === kvStep)),
-      );
-      renderKv();
-    });
-    btnNodes.push(b);
-    kvSeg.append(b);
-  }
-  kvTop.append(kvTitle, kvSeg);
-  const kvPool = el('div', 'viz-kv-pool');
-  const kvNote = el('div', 'viz-kpi-sub');
-  kvBox.append(kvTop, kvPool, kvNote);
-
-  body.append(controls, stage, compare, kvBox);
-
-  const W = 680;
-  const H = 228;
-  const pad = { top: 22, right: 24, bottom: 38, left: 48 };
+  const W = 640;
+  const H = 132;
+  const pad = { top: 14, right: 16, bottom: 24, left: 38 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
-  const xPos = (p: number) => pad.left + (p / 100) * plotW;
-  const yPos = (rate: number) => pad.top + (1 - rate / 100) * plotH;
-
-  function renderChart(): void {
-    const rate = interpCdf(selectedP);
-    sVal.textContent = `P${selectedP} → ${rate.toFixed(1)}%`;
-
-    stage.innerHTML = '';
-    const svg = svgEl('svg', {
-      viewBox: `0 0 ${W} ${H}`,
-      role: 'img',
-      'aria-label':
-        'Observed production prefix-cache hit rate distribution compared with baseline 2x L4 server hit rate near zero.',
-    });
-
-    for (const r of [0, 25, 50, 75, 100]) {
-      const y = yPos(r);
-      svg.append(
-        svgEl('line', {
-          x1: pad.left,
-          y1: y,
-          x2: W - pad.right,
-          y2: y,
-          stroke: r === 0 ? '#bac4b8' : '#e7eae2',
-          'stroke-width': 1,
-        }),
-        svgEl(
-          'text',
-          {
-            x: pad.left - 8,
-            y: y + 4,
-            'text-anchor': 'end',
-            fill: '#4d5a51',
-            'font-size': 10,
-          },
-          `${r}%`,
-        ),
-      );
-    }
-
-    const areaD =
-      `M${xPos(0)},${yPos(0)} ` +
-      PREFIX_CDF.map(
-        (pt) => `L${xPos(pt.p).toFixed(1)},${yPos(pt.rate).toFixed(1)}`,
-      ).join(' ') +
-      ` L${xPos(100)},${yPos(0)} Z`;
-    svg.append(
-      svgEl('path', {
-        d: areaD,
-        fill: '#285542',
-        'fill-opacity': 0.11,
-      }),
-    );
-
-    svg.append(
-      svgEl('path', {
-        d: PREFIX_CDF.map(
-          (pt, i) =>
-            `${i === 0 ? 'M' : 'L'}${xPos(pt.p).toFixed(1)},${yPos(pt.rate).toFixed(1)}`,
-        ).join(' '),
-        fill: 'none',
-        stroke: '#285542',
-        'stroke-width': 2.5,
-      }),
-    );
-
-    const yBase = yPos(0.3);
+  const svg = svgEl('svg', {
+    viewBox: `0 0 ${W} ${H}`,
+    role: 'img',
+    'aria-label':
+      '10-minute production request arrival stream showing frequent short prompts and bursty spikes of long prompts',
+  });
+  for (const tok of [0, 100000, 200000]) {
+    const y = pad.top + (1 - tok / 220000) * plotH;
     svg.append(
       svgEl('line', {
         x1: pad.left,
-        y1: yBase,
+        y1: y,
         x2: W - pad.right,
-        y2: yBase,
-        stroke: '#9e3521',
-        'stroke-width': 2.5,
+        y2: y,
+        stroke: tok === 0 ? '#bac4b8' : '#ecefe7',
+        'stroke-width': 1,
       }),
       svgEl(
         'text',
         {
-          x: pad.left + 8,
-          y: yBase - 7,
-          fill: '#9e3521',
-          'font-size': 10,
-          'font-weight': 700,
+          x: pad.left - 6,
+          y: y + 3.5,
+          'text-anchor': 'end',
+          fill: '#4d5a51',
+          'font-size': 9.5,
         },
-        'Baseline 2× L4 actual hits: 0.0%–0.3%',
+        tok === 0 ? '0' : `${tok / 1000}k`,
       ),
     );
-
-    const sx = xPos(selectedP);
-    const sy = yPos(rate);
-    svg.append(
-      svgEl('line', {
-        x1: sx,
-        y1: pad.top,
-        x2: sx,
-        y2: yPos(0),
-        stroke: '#25352e',
-        'stroke-width': 1.2,
-        'stroke-dasharray': '4 3',
-      }),
-      svgEl('circle', {
-        cx: sx,
-        cy: sy,
-        r: 5.5,
-        fill: '#285542',
-        stroke: '#fff',
-        'stroke-width': 2,
-      }),
-      svgEl(
-        'text',
-        {
-          x: selectedP > 72 ? sx - 10 : sx + 10,
-          y: Math.max(pad.top + 12, sy - 8),
-          'text-anchor': selectedP > 72 ? 'end' : 'start',
-          fill: '#25352e',
-          'font-size': 11,
-          'font-weight': 700,
-        },
-        `P${selectedP}: ${rate.toFixed(1)}% hit rate`,
-      ),
-    );
-
-    for (const p of [0, 25, 50, 75, 90, 100]) {
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x: xPos(p),
-            y: yPos(0) + 17,
-            'text-anchor': 'middle',
-            fill: '#4d5a51',
-            'font-size': 10,
-          },
-          `P${p}`,
-        ),
-      );
-    }
+  }
+  for (const min of [0, 2, 4, 6, 8, 10]) {
+    const x = pad.left + (min / 10) * plotW;
     svg.append(
       svgEl(
         'text',
         {
-          x: pad.left + plotW / 2,
-          y: H - 4,
+          x,
+          y: H - 5,
           'text-anchor': 'middle',
           fill: '#4d5a51',
-          'font-size': 10.5,
-          'font-weight': 600,
+          'font-size': 9.5,
         },
-        'Production reuse percentile (30 days of server logs)',
+        `${min}m`,
       ),
     );
-
-    stage.append(svg);
   }
 
-  function renderKv(): void {
-    kvPool.innerHTML = '';
-    if (kvStep === 'req0') {
-      const segA = el(
-        'div',
-        'viz-kv-seg req-a',
-        'Prompt A: 144k (54% of pool)',
-      );
-      segA.style.width = '54%';
-      kvPool.append(segA);
-      kvNote.innerHTML =
-        'One long prompt already eats over half of the entire GPU memory cache.';
-    } else if (kvStep === 'req1') {
-      const segEvict = el('div', 'viz-kv-seg evicted', 'Prompt A evicted');
-      segEvict.style.width = '37%';
-      const segB = el(
-        'div',
-        'viz-kv-seg req-b',
-        'Prompt B: 168k (63% of pool)',
-      );
-      segB.style.width = '63%';
-      kvPool.append(segEvict, segB);
-      kvNote.innerHTML =
-        '<strong>144k + 168k exceeds 267k capacity:</strong> Prompt A gets wiped from memory before its follow-up turn arrives.';
-    } else {
-      const segFloor = el(
-        'div',
-        'viz-kv-seg evicted',
-        '900 shared tokens < 1,056-token block → 0 hits',
-      );
-      segFloor.style.width = '100%';
-      kvPool.append(segFloor);
-      kvNote.innerHTML =
-        'Because this hybrid model aligns cache blocks to <strong>1,056 tokens</strong>, any shorter shared system prompt cannot match a single block.';
-    }
-  }
-
-  slider.addEventListener('input', () => {
-    selectedP = Number(slider.value);
-    renderChart();
+  const barEls = requests.map((req) => {
+    const x = pad.left + (req.t / 600) * plotW;
+    const h = Math.max(3, (req.inTok / 220000) * plotH);
+    const rect = svgEl('rect', {
+      x: (x - 1.2).toFixed(1),
+      y: (pad.top + plotH - h).toFixed(1),
+      width: 2.4,
+      height: h.toFixed(1),
+      rx: 1,
+      fill: req.isLong ? '#9e3521' : '#285542',
+      opacity: 0,
+    });
+    svg.append(rect);
+    return rect;
   });
 
-  renderChart();
-  renderKv();
+  const scanLine = svgEl('line', {
+    x1: pad.left,
+    y1: pad.top,
+    x2: pad.left,
+    y2: pad.top + plotH,
+    stroke: '#25352e',
+    'stroke-width': 1.2,
+    'stroke-dasharray': '3 3',
+  });
+  svg.append(scanLine);
+
+  const splitStack = el('div', 'split-stack');
+  const makeSplit = (label: string) => {
+    const row = el('div', 'split-row');
+    row.append(el('span', 'split-lbl', label));
+    const bar = el('div', 'split-bar');
+    const s = el('div', 'split-s', '50%');
+    const l = el('div', 'split-l', '50%');
+    bar.append(s, l);
+    row.append(bar);
+    splitStack.append(row);
+    return { s, l };
+  };
+  const spReq = makeSplit('Requests');
+  const spOut = makeSplit('Output tokens');
+  const spIn = makeSplit('Input tokens');
+
+  surface.append(legend, svg, splitStack);
+
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
+
+  const ctrl = runLoop(
+    root,
+    9500,
+    (p) => {
+      // Sweep 0..600s over first 80% of loop, hold final full 10-min summary for last 20%
+      const simSec = Math.min(600, (p / 0.8) * 600);
+      const mins = Math.floor(simSec / 60);
+      const secs = Math.floor(simSec % 60);
+
+      let sReq = 0;
+      let lReq = 0;
+      let sIn = 0;
+      let lIn = 0;
+      let sOut = 0;
+      let lOut = 0;
+
+      for (let i = 0; i < requests.length; i += 1) {
+        const r = requests[i];
+        const visible = r.t <= simSec;
+        barEls[i].setAttribute('opacity', visible ? '0.92' : '0');
+        if (visible) {
+          if (r.isLong) {
+            lReq += 1;
+            lIn += r.inTok;
+            lOut += r.outTok;
+          } else {
+            sReq += 1;
+            sIn += r.inTok;
+            sOut += r.outTok;
+          }
+        }
+      }
+
+      const sx = pad.left + (simSec / 600) * plotW;
+      scanLine.setAttribute('x1', sx.toFixed(1));
+      scanLine.setAttribute('x2', sx.toFixed(1));
+
+      const totalReq = sReq + lReq;
+      clockBadge.textContent = `${mins}:${String(secs).padStart(2, '0')} / 10:00 · ${totalReq} reqs`;
+
+      const setBar = (
+        pair: { s: HTMLElement; l: HTMLElement },
+        sv: number,
+        lv: number,
+      ) => {
+        const tot = sv + lv || 1;
+        const sp = Math.round((sv / tot) * 100);
+        const lp = 100 - sp;
+        pair.s.style.width = `${Math.max(5, sp)}%`;
+        pair.s.textContent = `${sp}%`;
+        pair.l.style.width = `${Math.max(5, lp)}%`;
+        pair.l.textContent = `${lp}%`;
+      };
+      setBar(spReq, sReq, lReq);
+      setBar(spOut, sOut, lOut);
+      setBar(spIn, sIn, lIn);
+
+      progFill.style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    0.9,
+  );
+
+  controls.append(clockBadge, ctrl.pauseBtn);
+  top.append(title, controls);
+  root.append(top, surface, progTrack);
 }
 
 /* =========================================================================
- * CHART 4: Animated Chunk-Stall Stream + Forensic Request Explorer
+ * 6. CHUNK-STALL LOOP (simple auto-play, no forensic tab clutter)
  * ========================================================================= */
-const DEMO_TOKENS = [
+const STALL_TOKENS = [
   'On ',
-  'an ',
-  'idle ',
+  'a ',
+  'quiet ',
   'GPU, ',
-  'our ',
-  'model ',
-  'streams ',
+  'replies ',
+  'stream ',
   'at ',
   '82 ',
-  'tokens ',
-  'per ',
-  'second—',
+  'tokens/s—',
   'faster ',
   'than ',
   'anyone ',
   'can ',
   'read. ',
-  'But ',
-  'when ',
+  'Behind ',
   'a ',
   'long ',
-  'prompt ',
-  'enters ',
-  'the ',
-  'same ',
-  'GPU, ',
+  'prompt, ',
   'every ',
-  'prefill ',
+  '4,096-token ',
   'chunk ',
   'freezes ',
-  'live ',
-  'replies ',
+  'text ',
   'for ',
   'a ',
   'full ',
   'second.',
 ];
 
-interface ForensicReq {
-  id: string;
-  pill: string;
-  title: string;
-  input: number;
-  output: number;
-  ttftMs: number;
-  tpotMs: number;
-  maxItlMs: number;
-  passTtft: boolean;
-  passTpot: boolean;
-  kvPct: number;
-  summary: string;
+function mountChunkStallLoop(root: HTMLElement): void {
+  root.innerHTML = '';
+
+  const top = el('div', 'anim-top');
+  const title = el(
+    'p',
+    'anim-title',
+    'How Prefill Chunks Freeze Active Replies',
+  );
+  const grid = el('div', 'anim-two-col');
+
+  const left = el('div', 'anim-subcard is-highlight');
+  left.innerHTML = `
+    <div class="anim-subcard-head">
+      <span>Quiet GPU</span>
+      <span class="a-badge">82 tok/s ✓</span>
+    </div>
+    <div class="stream-box" data-fast></div>
+    <span class="anim-caption" data-fast-status>Finished cleanly</span>
+  `;
+
+  const right = el('div', 'anim-subcard is-alert');
+  right.innerHTML = `
+    <div class="anim-subcard-head">
+      <span>Shared GPU (chunked prefill)</span>
+      <span class="a-badge is-danger">~1 tok/s ✗</span>
+    </div>
+    <div class="stream-box" data-slow></div>
+    <div class="chunk-meter"><div class="chunk-meter-fill" data-chunk></div></div>
+    <span class="anim-caption" data-slow-status>Waiting behind 4,096-token chunk…</span>
+  `;
+
+  const fastBox = left.querySelector('[data-fast]') as HTMLElement;
+  const fastStatus = left.querySelector('[data-fast-status]') as HTMLElement;
+  const slowBox = right.querySelector('[data-slow]') as HTMLElement;
+  const chunkFill = right.querySelector('[data-chunk]') as HTMLElement;
+  const slowStatus = right.querySelector('[data-slow-status]') as HTMLElement;
+
+  grid.append(left, right);
+
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
+
+  const ctrl = runLoop(
+    root,
+    7800,
+    (p) => {
+      const simMs = p * 7800;
+      const fastCount = Math.min(STALL_TOKENS.length, Math.floor(simMs / 24));
+      fastBox.textContent = STALL_TOKENS.slice(0, fastCount).join('');
+      if (fastCount < STALL_TOKENS.length) {
+        fastBox.append(el('span', 'stream-cursor'));
+        fastStatus.textContent = 'Streaming smoothly…';
+      } else {
+        fastStatus.textContent = 'Finished in 0.6 s';
+      }
+
+      const cycleMs = 1100;
+      const slowCount = Math.min(
+        STALL_TOKENS.length,
+        Math.floor(simMs / cycleMs),
+      );
+      const inCycle = (simMs % cycleMs) / cycleMs;
+      const blocking = inCycle > 0.1;
+
+      slowBox.textContent = STALL_TOKENS.slice(0, slowCount).join('');
+      slowBox.append(
+        el('span', blocking ? 'stream-cursor is-frozen' : 'stream-cursor'),
+      );
+      chunkFill.style.width = `${(inCycle * 100).toFixed(0)}%`;
+      const chunkNum = Math.floor(simMs / cycleMs) + 1;
+      slowStatus.textContent = blocking
+        ? `Frozen — running 4,096-token prefill chunk #${chunkNum}`
+        : 'Emitted 1 word — next chunk starting…';
+
+      progFill.style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    0.72,
+  );
+
+  top.append(title, ctrl.pauseBtn);
+  root.append(top, grid, progTrack);
 }
 
-const FORENSIC_REQUESTS: ForensicReq[] = [
-  {
-    id: 'req-0',
-    pill: 'Req #0',
-    title: 'Uncongested baseline',
-    input: 189,
-    output: 1364,
-    ttftMs: 184,
-    tpotMs: 13.3,
-    maxItlMs: 508,
-    passTtft: true,
-    passTpot: true,
-    kvPct: 0.6,
-    summary:
-      'Arrived on a quiet GPU and streamed smoothly at ~75–82 tokens/sec. Proves the hardware easily beats our streaming speed target when nothing blocks it.',
-  },
-  {
-    id: 'req-1',
-    pill: 'Req #1',
-    title: 'Started fast, then stalled',
-    input: 4752,
-    output: 215,
-    ttftMs: 923,
-    tpotMs: 613.6,
-    maxItlMs: 1580,
-    passTtft: true,
-    passTpot: false,
-    kvPct: 1.9,
-    summary:
-      'Started responding in under a second, then got caught mid-answer behind Req #3’s giant prompt. Freezes up to 1.6 s dropped it to ~1.6 tokens/sec.',
-  },
-  {
-    id: 'req-3',
-    pill: 'Req #3',
-    title: 'The 219k-token whale',
-    input: 219253,
-    output: 1,
-    ttftMs: 72784,
-    tpotMs: 0,
-    maxItlMs: 0,
-    passTtft: false,
-    passTpot: true,
-    kvPct: 82.0,
-    summary:
-      'Spent 73 seconds just reading its prompt and consumed 82% of all GPU cache memory by itself—pushing every other request into a waiting line.',
-  },
-  {
-    id: 'req-15',
-    pill: 'Req #15',
-    title: 'Tiny prompt, 167s wait',
-    input: 355,
-    output: 1079,
-    ttftMs: 167166,
-    tpotMs: 54.1,
-    maxItlMs: 830,
-    passTtft: false,
-    passTpot: false,
-    kvPct: 0.5,
-    summary:
-      'A short 355-token question waited nearly three minutes in the queue because GPU memory was 99% full—then still streamed too slowly once admitted.',
-  },
-  {
-    id: 'req-43',
-    pill: 'Req #43',
-    title: 'Pushed KV cache to 99.6%',
-    input: 179901,
-    output: 297,
-    ttftMs: 54797,
-    tpotMs: 84.4,
-    maxItlMs: 761,
-    passTtft: false,
-    passTpot: false,
-    kvPct: 67.4,
-    summary:
-      'Took 55 seconds to prefill, drove memory utilization to 99.6%, and froze Req #44 across dozens of consecutive prefill chunks.',
-  },
-  {
-    id: 'req-44',
-    pill: 'Req #44',
-    title: 'One token per second',
-    input: 51,
-    output: 43,
-    ttftMs: 1601,
-    tpotMs: 992.0,
-    maxItlMs: 1351,
-    passTtft: true,
-    passTpot: false,
-    kvPct: 0.1,
-    summary:
-      'A 51-token question began answering in 1.6 s, then dripped out roughly one word per second because each decode step waited behind another chunk of Req #43.',
-  },
-];
+/* =========================================================================
+ * 7. PREFIX CACHE FAILURE #1: The 1,056-Token Block Floor
+ * ========================================================================= */
+function mountCacheBlockFloor(root: HTMLElement): void {
+  root.innerHTML = '';
 
-function mountChunkStall(root: HTMLElement): void {
-  const body = root.querySelector('.vllm-viz-body') as HTMLElement | null;
-  if (!body) return;
-  body.innerHTML = '';
+  const top = el('div', 'anim-top');
+  const title = el(
+    'p',
+    'anim-title',
+    'Why Short Shared Prefixes Missed the Cache',
+  );
+  const badge = el('span', 'a-badge is-danger', '0 cached blocks');
 
-  const controls = el('div', 'viz-controls');
-  const playBtn = el('button', 'viz-btn-action', 'Play live demo');
-  playBtn.type = 'button';
-  const resetBtn = el('button', 'viz-btn-ghost', 'Reset');
-  resetBtn.type = 'button';
+  const surface = el('div', 'anim-surface');
+  const pool = el('div', 'pool-bar');
+  const fillSeg = el('div', 'pool-seg is-amber', '900 shared tokens');
+  const gapSeg = el('div', 'pool-seg is-evicted', '156 short');
+  pool.append(fillSeg, gapSeg);
 
-  const speedGroup = el('div', 'viz-control-group');
-  const speedLbl = el('span', 'viz-control-label', 'Speed');
-  const speedSeg = el('div', 'viz-segmented');
-  speedSeg.setAttribute('role', 'group');
-  speedSeg.setAttribute('aria-label', 'Animation speed');
-  let speed = 1;
-  const speedBtns: HTMLButtonElement[] = [];
-  for (const s of [
-    { val: 1, label: '1× Real Time' },
-    { val: 2, label: '2× Fast' },
-  ]) {
-    const b = el('button', 'viz-btn', s.label);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(s.val === speed));
-    b.addEventListener('click', () => {
-      speed = s.val;
-      speedBtns.forEach((btn, i) =>
-        btn.setAttribute('aria-pressed', String((i === 0 ? 1 : 2) === speed)),
-      );
-    });
-    speedBtns.push(b);
-    speedSeg.append(b);
-  }
-  speedGroup.append(speedLbl, speedSeg);
-  controls.append(playBtn, resetBtn, speedGroup);
+  const note = el('p', 'anim-caption');
+  surface.append(pool, note);
 
-  const streamGrid = el('div', 'viz-stream-grid');
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
 
-  const fastCard = el('div', 'viz-stream-card');
-  fastCard.innerHTML = `
-    <div class="viz-stream-head">
-      <span class="viz-stream-name">Quiet GPU (Req #0)</span>
-      <span class="viz-badge viz-badge-pass">82 tok/s ✓</span>
-    </div>
-    <div class="viz-gpu-bar"><span>Status:</span><span class="viz-gpu-pill" data-fast-state>Ready</span></div>
-    <div class="viz-stream-box" data-fast-text aria-live="off"></div>
-    <div class="viz-stream-stats">
-      <span data-fast-count>0 / ${DEMO_TOKENS.length} tokens</span>
-      <span data-fast-elapsed>0.0 s</span>
-    </div>
-  `;
+  const ctrl = runLoop(
+    root,
+    6000,
+    (p) => {
+      if (p < 0.45) {
+        const fill = Math.min(85, (p / 0.42) * 85);
+        fillSeg.style.width = `${fill.toFixed(0)}%`;
+        fillSeg.textContent =
+          fill > 35 ? `${Math.round((fill / 85) * 900)} shared tokens` : '';
+        gapSeg.style.width = '0%';
+        gapSeg.textContent = '';
+        badge.textContent = 'Filling 1,056-token block…';
+        badge.className = 'a-badge is-warn';
+        note.textContent =
+          'A shared 900-token system prompt enters a single 1,056-token hybrid cache block.';
+      } else {
+        fillSeg.style.width = '85%';
+        fillSeg.textContent = '900 shared tokens';
+        gapSeg.style.width = '15%';
+        gapSeg.textContent = '156 short';
+        badge.textContent = 'Block incomplete → 0 hits';
+        badge.className = 'a-badge is-danger';
+        note.textContent =
+          'Because it never fills a full 1,056-token block, vLLM cannot cache it—every request recomputes those 900 tokens from scratch.';
+      }
+      progFill.style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    0.75,
+  );
 
-  const stallCard = el('div', 'viz-stream-card is-stalled');
-  stallCard.innerHTML = `
-    <div class="viz-stream-head">
-      <span class="viz-stream-name">Behind a Long Prompt (Req #44)</span>
-      <span class="viz-badge viz-badge-fail">1 tok/s ✗</span>
-    </div>
-    <div class="viz-gpu-bar"><span>Status:</span><span class="viz-gpu-pill" data-stall-state>Ready</span></div>
-    <div class="viz-stream-box" data-stall-text aria-live="off"></div>
-    <div class="viz-stream-stats">
-      <span data-stall-count>0 / ${DEMO_TOKENS.length} tokens</span>
-      <span data-stall-elapsed>0.0 s</span>
-    </div>
-  `;
-  streamGrid.append(fastCard, stallCard);
+  const controls = el('div', 'anim-controls');
+  controls.append(badge, ctrl.pauseBtn);
+  top.append(title, controls);
+  root.append(top, surface, progTrack);
+}
 
-  const fastTextEl = fastCard.querySelector('[data-fast-text]') as HTMLElement;
-  const fastStateEl = fastCard.querySelector(
-    '[data-fast-state]',
-  ) as HTMLElement;
-  const fastCountEl = fastCard.querySelector(
-    '[data-fast-count]',
-  ) as HTMLElement;
-  const fastElapsedEl = fastCard.querySelector(
-    '[data-fast-elapsed]',
-  ) as HTMLElement;
+/* =========================================================================
+ * 8. PREFIX CACHE FAILURE #2: Instant Eviction in the 267k KV Pool
+ * ========================================================================= */
+function mountCacheEviction(root: HTMLElement): void {
+  root.innerHTML = '';
 
-  const stallTextEl = stallCard.querySelector(
-    '[data-stall-text]',
-  ) as HTMLElement;
-  const stallStateEl = stallCard.querySelector(
-    '[data-stall-state]',
-  ) as HTMLElement;
-  const stallCountEl = stallCard.querySelector(
-    '[data-stall-count]',
-  ) as HTMLElement;
-  const stallElapsedEl = stallCard.querySelector(
-    '[data-stall-elapsed]',
-  ) as HTMLElement;
+  const top = el('div', 'anim-top');
+  const title = el(
+    'p',
+    'anim-title',
+    'Why Long Sessions Got Evicted Before Reuse',
+  );
+  const badge = el('span', 'a-badge', 'Step 1 · Prompt A cached');
 
-  let running = false;
-  let rafId: number | null = null;
-  let simMs = 4200;
-  let lastFrame = 0;
+  const surface = el('div', 'anim-surface');
+  const pool = el('div', 'pool-bar');
+  const seg1 = el('div', 'pool-seg is-green');
+  const seg2 = el('div', 'pool-seg is-red');
+  pool.append(seg1, seg2);
 
-  const FAST_STEP_MS = 16;
-  const STALL_CYCLE_MS = 1020;
-  const MAX_SIM_MS = 10200;
+  const note = el('p', 'anim-caption');
+  surface.append(pool, note);
 
-  function renderStreams(): void {
-    const fastTokens = Math.min(
-      DEMO_TOKENS.length,
-      Math.floor(simMs / FAST_STEP_MS),
-    );
-    const stallTokens = Math.min(
-      DEMO_TOKENS.length,
-      Math.floor(simMs / STALL_CYCLE_MS),
-    );
-    const fastDone = fastTokens >= DEMO_TOKENS.length;
-    const inChunkBlock =
-      running &&
-      simMs > 0 &&
-      simMs % STALL_CYCLE_MS > 70 &&
-      stallTokens < DEMO_TOKENS.length;
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
 
-    fastTextEl.textContent = DEMO_TOKENS.slice(0, fastTokens).join('');
-    if (!fastDone && running) {
-      fastTextEl.append(el('span', 'viz-cursor'));
-    }
-    fastCountEl.textContent = `${fastTokens} / ${DEMO_TOKENS.length} tokens`;
-    const fastFinishSec = (
-      Math.min(simMs, DEMO_TOKENS.length * FAST_STEP_MS) / 1000
-    ).toFixed(2);
-    fastElapsedEl.textContent = fastDone
-      ? `Done in ${fastFinishSec} s`
-      : `${fastFinishSec} s`;
-    fastStateEl.textContent = fastDone
-      ? 'Finished cleanly'
-      : running
-        ? 'Streaming smoothly'
-        : 'Ready';
-    fastStateEl.classList.remove('is-blocking');
+  const ctrl = runLoop(
+    root,
+    7500,
+    (p) => {
+      if (p < 0.34) {
+        seg1.className = 'pool-seg is-green';
+        seg1.style.width = '54%';
+        seg1.textContent = 'Prompt A · 144k (54% of pool)';
+        seg2.style.width = '0%';
+        seg2.textContent = '';
+        badge.textContent = '1 · Prompt A cached';
+        badge.className = 'a-badge';
+        note.textContent =
+          'Prompt A (144k tokens) fills more than half of the 267k-token KV pool on 2× L4.';
+      } else if (p < 0.68) {
+        seg1.className = 'pool-seg is-evicted';
+        seg1.style.width = '37%';
+        seg1.textContent = 'Prompt A evicted';
+        seg2.className = 'pool-seg is-red';
+        seg2.style.width = '63%';
+        seg2.textContent = 'Prompt B · 168k (63% of pool)';
+        badge.textContent = '2 · Prompt B evicts A';
+        badge.className = 'a-badge is-warn';
+        note.textContent =
+          'Prompt B (168k tokens) arrives. Since 144k + 168k exceeds 267k, vLLM wipes Prompt A from GPU memory.';
+      } else {
+        seg1.className = 'pool-seg is-red';
+        seg1.style.width = '54%';
+        seg1.textContent = 'Prompt A (turn 2) · cache miss!';
+        seg2.className = 'pool-seg is-evicted';
+        seg2.style.width = '46%';
+        seg2.textContent = 'Prompt B evicted';
+        badge.textContent = '3 · Cache miss (0% reuse)';
+        badge.className = 'a-badge is-danger';
+        note.textContent =
+          'When Prompt A returns for turn 2, its cache is gone—forcing a full recompute and evicting Prompt B in a cycle.';
+      }
+      progFill.style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    0.55,
+  );
 
-    stallTextEl.textContent = DEMO_TOKENS.slice(0, stallTokens).join('');
-    if (running) {
-      stallTextEl.append(
-        el('span', inChunkBlock ? 'viz-cursor is-frozen' : 'viz-cursor'),
-      );
-    }
-    stallCountEl.textContent = `${stallTokens} / ${DEMO_TOKENS.length} tokens`;
-    stallElapsedEl.textContent = `${(simMs / 1000).toFixed(1)} s`;
+  const controls = el('div', 'anim-controls');
+  controls.append(badge, ctrl.pauseBtn);
+  top.append(title, controls);
+  root.append(top, surface, progTrack);
+}
 
-    if (!running && simMs === 0) {
-      stallStateEl.textContent = 'Ready';
-      stallStateEl.classList.remove('is-blocking');
-    } else if (inChunkBlock) {
-      const chunkNum = Math.floor(simMs / STALL_CYCLE_MS) + 1;
-      stallStateEl.textContent = `FROZEN — prefill chunk #${chunkNum}`;
-      stallStateEl.classList.add('is-blocking');
-    } else if (simMs >= MAX_SIM_MS) {
-      stallStateEl.textContent = `Only ${stallTokens} tokens after 10.2 s`;
-      stallStateEl.classList.add('is-blocking');
-    } else {
-      stallStateEl.textContent = '1 token out — next chunk blocking…';
-      stallStateEl.classList.remove('is-blocking');
-    }
-  }
+/* =========================================================================
+ * 9. HARDWARE PREFILL WALL: 5-Second Race on 2× L4
+ * ========================================================================= */
+function mountPrefillWall(root: HTMLElement): void {
+  root.innerHTML = '';
 
-  function stopAnim(): void {
-    running = false;
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    playBtn.textContent =
-      simMs >= MAX_SIM_MS ? 'Replay demo' : 'Play live demo';
-  }
+  const top = el('div', 'anim-top');
+  const title = el(
+    'p',
+    'anim-title',
+    'Racing the 5-Second Prefill Wall on 2× L4',
+  );
+  const timerBadge = el('span', 'a-badge', '0.0 s / 5.0 s');
 
-  function tick(now: number): void {
-    if (!running) return;
-    const dt = Math.min(80, now - lastFrame) * speed;
-    lastFrame = now;
-    simMs = Math.min(MAX_SIM_MS, simMs + dt);
-    renderStreams();
-    if (simMs >= MAX_SIM_MS) {
-      stopAnim();
-    } else {
-      rafId = requestAnimationFrame(tick);
-    }
-  }
+  const surface = el('div', 'anim-surface');
+  const prompts = [
+    { label: '4k prompt', needSec: 0.8 },
+    { label: '20k prompt', needSec: 4.5 },
+    { label: '65k prompt', needSec: 14.8 },
+    { label: '180k prompt', needSec: 54.8 },
+  ];
 
-  playBtn.addEventListener('click', () => {
-    if (prefersReducedMotion()) {
-      simMs = MAX_SIM_MS;
-      renderStreams();
-      return;
-    }
-    if (running) {
-      stopAnim();
-      renderStreams();
-      return;
-    }
-    if (simMs >= MAX_SIM_MS) simMs = 0;
-    running = true;
-    lastFrame = performance.now();
-    playBtn.textContent = 'Pause';
-    rafId = requestAnimationFrame(tick);
+  const list = el('div', 'race-list');
+  const rows = prompts.map((item) => {
+    const row = el('div', 'race-row');
+    row.append(el('strong', '', item.label));
+    const track = el('div', 'race-track');
+    const fill = el('div', 'race-fill');
+    track.append(fill);
+    const stat = el('span', 'hero-user-state', '0%');
+    row.append(track, stat);
+    list.append(row);
+    return { item, fill, stat };
   });
 
-  resetBtn.addEventListener('click', () => {
-    stopAnim();
-    simMs = 0;
-    renderStreams();
-  });
+  const wallNote = el('div', 'race-wall');
+  wallNote.innerHTML =
+    '<strong>The physics limit:</strong> Without a prefix-cache hit, roughly <strong>35% of our production prompts</strong> exceed ~22k tokens and cannot finish prefill within 5 seconds on two L4 GPUs—even on an empty server.';
 
-  renderStreams();
+  surface.append(list, wallNote);
 
-  const forensicHeading = el('p', 'vllm-viz-kicker', 'INSPECT REAL REQUESTS');
-  forensicHeading.style.marginTop = '18px';
-  forensicHeading.style.marginBottom = '10px';
+  const progTrack = el('div', 'anim-progress');
+  const progFill = el('div', 'anim-progress-fill');
+  progTrack.append(progFill);
 
-  const tabs = el('div', 'viz-forensic-tabs');
-  tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', 'Select a baseline request to inspect');
+  const ctrl = runLoop(
+    root,
+    6800,
+    (p) => {
+      // Sweep 0..5.0s over first 74% of loop, hold result for last 26%
+      const sec = Math.min(5.0, (p / 0.74) * 5.0);
+      timerBadge.textContent = `${sec.toFixed(1)} s / 5.0 s`;
+      timerBadge.className = 'a-badge' + (sec >= 5.0 ? ' is-danger' : '');
 
-  const panel = el('div', 'viz-forensic-panel');
-  panel.setAttribute('role', 'tabpanel');
+      rows.forEach(({ item, fill, stat }) => {
+        const pct = Math.min(100, (sec / item.needSec) * 100);
+        const done = pct >= 99.9;
+        const failed = !done && sec >= 5.0;
 
-  let selectedReqIdx = 5;
-  const tabBtns: HTMLButtonElement[] = [];
+        fill.style.width = `${pct.toFixed(1)}%`;
+        fill.className = 'race-fill' + (failed ? ' is-fail' : '');
 
-  function renderForensic(): void {
-    const req = FORENSIC_REQUESTS[selectedReqIdx];
-    const passBoth = req.passTtft && req.passTpot;
-    const ttftDisplay =
-      req.ttftMs >= 1000
-        ? `${(req.ttftMs / 1000).toFixed(1)} s`
-        : `${req.ttftMs} ms`;
-    const tpotDisplay =
-      req.tpotMs === 0 ? '1 output token' : `${req.tpotMs.toFixed(0)} ms`;
-    const ttftBarPct = Math.min(100, (req.ttftMs / 75000) * 100);
-    const tpotBarPct = Math.min(100, (req.tpotMs / 1000) * 100);
+        if (done) {
+          stat.textContent = `Done (${item.needSec} s) ✓`;
+          stat.className = 'hero-user-state';
+        } else if (failed) {
+          stat.textContent = `${Math.round(pct)}% (${Math.round(item.needSec)} s) ✗`;
+          stat.className = 'hero-user-state is-stuck';
+        } else {
+          stat.textContent = `${Math.round(pct)}% read`;
+          stat.className = 'hero-user-state is-slow';
+        }
+      });
 
-    panel.innerHTML = `
-      <div class="viz-forensic-head">
-        <div>
-          <div class="viz-forensic-title">${req.pill} · ${req.title}</div>
-          <div class="viz-kpi-sub">${req.input.toLocaleString('en-US')} input · ${req.output.toLocaleString('en-US')} output tokens · ${req.kvPct.toFixed(1)}% of GPU cache</div>
-        </div>
-        <span class="viz-badge ${passBoth ? 'viz-badge-pass' : 'viz-badge-fail'}">${passBoth ? 'Passed' : 'Missed SLO'}</span>
-      </div>
-      <div class="viz-slo-gauges">
-        <div class="viz-gauge">
-          <div class="viz-gauge-top">
-            <span><strong>TTFT:</strong> ${ttftDisplay}</span>
-            <span style="color:${req.passTtft ? '#285542' : '#9e3521'};font-weight:650">${req.passTtft ? 'PASS' : 'FAIL'}</span>
-          </div>
-          <div class="viz-gauge-track">
-            <div class="viz-gauge-fill" style="width:${Math.max(3, ttftBarPct)}%;background:${req.passTtft ? '#285542' : '#9e3521'}"></div>
-          </div>
-        </div>
-        <div class="viz-gauge">
-          <div class="viz-gauge-top">
-            <span><strong>TPOT:</strong> ${tpotDisplay}</span>
-            <span style="color:${req.passTpot ? '#285542' : '#9e3521'};font-weight:650">${req.passTpot ? 'PASS' : 'FAIL'}</span>
-          </div>
-          <div class="viz-gauge-track">
-            <div class="viz-gauge-fill" style="width:${Math.max(3, tpotBarPct)}%;background:${req.passTpot ? '#285542' : '#9e3521'}"></div>
-          </div>
-        </div>
-      </div>
-      <p class="viz-forensic-note">${req.summary}</p>
-    `;
-  }
+      progFill.style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    0.85,
+  );
 
-  FORENSIC_REQUESTS.forEach((req, idx) => {
-    const btn = el('button', 'viz-req-pill');
-    btn.type = 'button';
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(idx === selectedReqIdx));
-    const dot = el(
-      'span',
-      `viz-req-dot ${req.passTtft && req.passTpot ? 'pass' : 'fail'}`,
-    );
-    dot.setAttribute('aria-hidden', 'true');
-    btn.append(dot, document.createTextNode(req.pill));
-    btn.addEventListener('click', () => {
-      selectedReqIdx = idx;
-      tabBtns.forEach((t, i) =>
-        t.setAttribute('aria-selected', String(i === selectedReqIdx)),
-      );
-      renderForensic();
-    });
-    tabBtns.push(btn);
-    tabs.append(btn);
-  });
-
-  renderForensic();
-  body.append(controls, streamGrid, forensicHeading, tabs, panel);
+  const controls = el('div', 'anim-controls');
+  controls.append(timerBadge, ctrl.pauseBtn);
+  top.append(title, controls);
+  root.append(top, surface, progTrack);
 }
 
 function initVllmPart1Charts(): void {
@@ -1907,10 +1209,14 @@ function initVllmPart1Charts(): void {
   mounts.forEach((node) => {
     const kind = node.dataset.vllmChart;
     if (kind === 'hero-loop') mountHeroLoop(node);
-    else if (kind === 'tail-ceiling') mountTailCeiling(node);
-    else if (kind === 'bimodal-burst') mountBimodalBurst(node);
-    else if (kind === 'prefix-cdf') mountPrefixCdf(node);
-    else if (kind === 'chunk-stall') mountChunkStall(node);
+    else if (kind === 'vllm-batching') mountVllmBatching(node);
+    else if (kind === 'prefill-decode-kv') mountPrefillDecodeKv(node);
+    else if (kind === 'ttft-tpot-goodput') mountTtftTpotGoodput(node);
+    else if (kind === 'traffic-shape') mountTrafficShape(node);
+    else if (kind === 'chunk-stall-loop') mountChunkStallLoop(node);
+    else if (kind === 'cache-block-floor') mountCacheBlockFloor(node);
+    else if (kind === 'cache-eviction') mountCacheEviction(node);
+    else if (kind === 'prefill-wall') mountPrefillWall(node);
   });
 }
 

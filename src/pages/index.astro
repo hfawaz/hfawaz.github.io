@@ -159,8 +159,8 @@ const blogPosts = await getBlogPosts();
               </a>
             )}
             <div class="blog-card-body">
-              <p class="eyebrow">
-                {post.entry.data.tags.slice(0, 2).join(' · ').toUpperCase()}
+              <p class="blog-tags blog-tags-muted">
+                {post.entry.data.tags.slice(0, 2).join(' · ')}
               </p>
               <h3>
                 <a href={post.href}>{post.entry.data.title}</a>

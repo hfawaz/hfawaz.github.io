@@ -44,7 +44,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
       <a class="back-link" href="/blog/">
         <span aria-hidden="true">←</span> All posts
       </a>
-      <p class="eyebrow">{tags.join(' · ').toUpperCase()}</p>
+      <p class="blog-tags">{tags.join(' · ')}</p>
       <h1>{title}</h1>
       <p class="article-summary">{summary}</p>
       <div class="article-meta">
@@ -117,7 +117,9 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
                       ) : (
                         <>
                           {item.label}
-                          <span class="series-planned-badge">(soon)</span>
+                          <span class="series-planned-badge">
+                            (coming soon)
+                          </span>
                         </>
                       )}
                     </span>
@@ -240,7 +242,7 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
               ) : series.nextPlannedLabel ? (
                 <div class="series-footer-slot is-next is-upcoming">
                   <span class="series-footer-slot-label">
-                    Up Next · Part {series.part + 1} (soon)
+                    Up Next · Part {series.part + 1} (coming soon)
                   </span>
                   <span class="series-footer-slot-title">
                     {series.nextPlannedLabel}
@@ -286,8 +288,8 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
           {otherPosts.map((other) => (
             <article class="blog-card">
               <div class="blog-card-body">
-                <p class="eyebrow">
-                  {other.entry.data.tags.slice(0, 2).join(' · ').toUpperCase()}
+                <p class="blog-tags blog-tags-muted">
+                  {other.entry.data.tags.slice(0, 2).join(' · ')}
                 </p>
                 <h3>
                   <a href={other.href}>{other.entry.data.title}</a>

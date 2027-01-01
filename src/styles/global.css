@@ -1645,6 +1645,19 @@ em {
   padding: 2px 9px;
   width: fit-content;
 }
+.blog-tags {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  color: var(--green);
+  margin: 0 0 12px;
+}
+.blog-tags-muted {
+  font-size: 0.73rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
 .blog-entry-body .eyebrow {
   font-size: 0.58rem;
   color: var(--muted);

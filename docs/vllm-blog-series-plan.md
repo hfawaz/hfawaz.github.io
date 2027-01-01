@@ -146,9 +146,10 @@
 ## Technical & PR Implementation Notes (`hfawaz.github.io`)
 
 - **Editorial & visual bar (established in Part 1):**
-  - Start each post directly with the opening hook prose (`hideLeadFigure: true` in frontmatter), followed immediately by a clean, zero-clutter, auto-playing looping hero animation suitable for LinkedIn announcements.
-  - Keep prose punchy and accessible: explain foundational concepts without assuming deep LLM-serving background, let charts carry the exact numbers rather than repeating them in paragraphs, keep tables/figures uncrowded, and avoid leaking internal filenames, config paths, or MLflow run IDs into article prose.
-  - Label upcoming/unmerged parts with `(soon)` in the series sidebar and footer navigation.
+  - Start each post directly with the opening hook prose (`hideLeadFigure: true` in frontmatter), followed immediately by a clean, single-eye, auto-playing looping hero animation suitable for LinkedIn announcements.
+  - Favor simple, clean auto-playing looping animations over cluttered interactive dashboards—each concept gets one focused animation so prose stays tight and scannable.
+  - Explain foundational concepts without assuming prior LLM-serving knowledge, cite primary papers/docs inline and in a `References` section, avoid wide detached uppercase letter-spacing on tags/labels, and never leak internal filenames or MLflow run IDs into prose.
+  - Label upcoming/unmerged parts with `(coming soon)` in the series sidebar and footer navigation.
 - **Shared series UX (introduced in PR #11):**
   - Optional `series` (`{ id, title, part, total, repoUrl, repoLabel }`) and `hideLeadFigure` metadata in `src/content.config.ts`, rendered via a series sidebar card + prev/next footer navigation in `src/pages/blog/[slug].astro` matching the existing `paper-ref-card` aesthetic.
   - Dynamically links only to posts already merged on `master`, showing upcoming parts cleanly with `(soon)`.
