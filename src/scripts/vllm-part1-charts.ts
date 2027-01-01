@@ -278,7 +278,6 @@ function mountVllmBatching(stage: HTMLElement): void {
 
   const top = el('div', 'anim-top');
   const title = el('p', 'anim-title', 'How vLLM Serves Multiple Users at Once');
-  const statusBadge = el('span', 'a-badge', 'vLLM finishes 2× faster');
 
   const surface = el('div', 'anim-surface');
   const legend = el('div', 'anim-legend');
@@ -467,21 +466,12 @@ function mountVllmBatching(stage: HTMLElement): void {
 
       const vllmDone = sec >= 4.8;
       vllmDoneLabel.setAttribute('opacity', vllmDone ? '1' : '0');
-      statusBadge.textContent =
-        sec < 4.8
-          ? `t = ${sec.toFixed(1)} s · vLLM serves all 3 at once`
-          : sec < 9.8
-            ? 'vLLM done at 4.8 s · sequential still queued'
-            : 'vLLM: 4.8 s vs. sequential: 9.8 s';
-
       progFill.style.width = `${(p * 100).toFixed(1)}%`;
     },
     0.88,
   );
 
-  const controls = el('div', 'anim-controls');
-  controls.append(statusBadge, ctrl.pauseBtn);
-  top.append(title, controls);
+  top.append(title, ctrl.pauseBtn);
   stage.append(top, surface, progTrack);
 }
 
@@ -556,7 +546,11 @@ function mountTrafficShape(stage: HTMLElement): void {
   const top = el('div', 'anim-top');
   const title = el('p', 'anim-title', '10 Minutes of Production Traffic');
   const controls = el('div', 'anim-controls');
-  const clockBadge = el('span', 'a-badge', '0:00 / 10:00 · 0 reqs');
+  const clockBadge = el(
+    'span',
+    'a-badge is-fixed-clock',
+    '0:00 / 10:00 · 0 reqs',
+  );
 
   const surface = el('div', 'anim-surface');
   const legend = el('div', 'anim-legend');
@@ -566,8 +560,8 @@ function mountTrafficShape(stage: HTMLElement): void {
   `;
 
   const W = 640;
-  const H = 132;
-  const pad = { top: 14, right: 16, bottom: 24, left: 38 };
+  const H = 154;
+  const pad = { top: 14, right: 16, bottom: 40, left: 56 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
@@ -577,6 +571,22 @@ function mountTrafficShape(stage: HTMLElement): void {
     'aria-label':
       '10-minute production request arrival stream showing frequent short prompts and bursty spikes of long prompts',
   });
+  // Y-axis title (rotated)
+  svg.append(
+    svgEl(
+      'text',
+      {
+        x: 13,
+        y: pad.top + plotH / 2,
+        'text-anchor': 'middle',
+        fill: '#4d5a51',
+        'font-size': 9.5,
+        'font-weight': 600,
+        transform: `rotate(-90 13 ${pad.top + plotH / 2})`,
+      },
+      'Prompt length',
+    ),
+  );
   for (const tok of [0, 100000, 200000]) {
     const y = pad.top + (1 - tok / 220000) * plotH;
     svg.append(
@@ -608,7 +618,7 @@ function mountTrafficShape(stage: HTMLElement): void {
         'text',
         {
           x,
-          y: H - 5,
+          y: pad.top + plotH + 15,
           'text-anchor': 'middle',
           fill: '#4d5a51',
           'font-size': 9.5,
@@ -617,6 +627,21 @@ function mountTrafficShape(stage: HTMLElement): void {
       ),
     );
   }
+  // X-axis title
+  svg.append(
+    svgEl(
+      'text',
+      {
+        x: pad.left + plotW / 2,
+        y: H - 5,
+        'text-anchor': 'middle',
+        fill: '#4d5a51',
+        'font-size': 9.5,
+        'font-weight': 600,
+      },
+      'Time (minutes)',
+    ),
+  );
 
   const barEls = requests.map((req) => {
     const x = pad.left + (req.t / 600) * plotW;
@@ -782,7 +807,11 @@ function mountChunkStallLoop(stage: HTMLElement): void {
       <span class="a-badge">82 tok/s ✓</span>
     </div>
     <div class="stream-box" data-fast></div>
-    <span class="anim-caption" data-fast-status>Finished cleanly</span>
+    <div class="chunk-meter"><div class="chunk-meter-fill" style="width:0%;background:#285542" data-fast-bar></div></div>
+    <div class="chunk-log">
+      <span class="chunk-log-prev" data-fast-prev></span>
+      <span class="chunk-log-curr is-ok" data-fast-curr>Streaming smoothly…</span>
+    </div>
   `;
 
   const right = el('div', 'anim-subcard is-alert');
@@ -793,14 +822,20 @@ function mountChunkStallLoop(stage: HTMLElement): void {
     </div>
     <div class="stream-box" data-slow></div>
     <div class="chunk-meter"><div class="chunk-meter-fill" data-chunk></div></div>
-    <span class="anim-caption" data-slow-status>Waiting behind 4,096-token chunk…</span>
+    <div class="chunk-log">
+      <span class="chunk-log-prev" data-slow-prev></span>
+      <span class="chunk-log-curr is-alert" data-slow-curr>Waiting behind 4,096-token chunk…</span>
+    </div>
   `;
 
   const fastBox = left.querySelector('[data-fast]') as HTMLElement;
-  const fastStatus = left.querySelector('[data-fast-status]') as HTMLElement;
+  const fastBar = left.querySelector('[data-fast-bar]') as HTMLElement;
+  const fastPrev = left.querySelector('[data-fast-prev]') as HTMLElement;
+  const fastCurr = left.querySelector('[data-fast-curr]') as HTMLElement;
   const slowBox = right.querySelector('[data-slow]') as HTMLElement;
   const chunkFill = right.querySelector('[data-chunk]') as HTMLElement;
-  const slowStatus = right.querySelector('[data-slow-status]') as HTMLElement;
+  const slowPrev = right.querySelector('[data-slow-prev]') as HTMLElement;
+  const slowCurr = right.querySelector('[data-slow-curr]') as HTMLElement;
 
   grid.append(left, right);
 
@@ -815,11 +850,14 @@ function mountChunkStallLoop(stage: HTMLElement): void {
       const simMs = p * 8000;
       const fastCount = Math.min(STALL_TOKENS.length, Math.floor(simMs / 24));
       fastBox.textContent = STALL_TOKENS.slice(0, fastCount).join('');
+      fastBar.style.width = `${Math.round((fastCount / STALL_TOKENS.length) * 100)}%`;
       if (fastCount < STALL_TOKENS.length) {
         fastBox.append(el('span', 'stream-cursor'));
-        fastStatus.textContent = 'Streaming smoothly…';
+        fastPrev.textContent = 'Request started immediately';
+        fastCurr.textContent = `Streaming word ${fastCount + 1} / ${STALL_TOKENS.length} (12 ms/tok)`;
       } else {
-        fastStatus.textContent = 'Finished in 0.6 s';
+        fastPrev.textContent = `Streamed all ${STALL_TOKENS.length} words smoothly`;
+        fastCurr.textContent = 'Finished in 0.6 s ✓';
       }
 
       // Snappier ~500 ms/token illustrative stall (still 15× worse than 33.3 ms SLO)
@@ -829,7 +867,7 @@ function mountChunkStallLoop(stage: HTMLElement): void {
         Math.floor(simMs / cycleMs),
       );
       const inCycle = (simMs % cycleMs) / cycleMs;
-      const blocking = inCycle > 0.14;
+      const blocking = inCycle > 0.18;
 
       slowBox.textContent = STALL_TOKENS.slice(0, slowCount).join('');
       slowBox.append(
@@ -837,9 +875,24 @@ function mountChunkStallLoop(stage: HTMLElement): void {
       );
       chunkFill.style.width = `${(inCycle * 100).toFixed(0)}%`;
       const chunkNum = Math.floor(simMs / cycleMs) + 1;
-      slowStatus.textContent = blocking
-        ? `Stalled — running 4,096-token prefill chunk #${chunkNum}`
-        : 'Emitted 1 word — next chunk starting…';
+      if (blocking) {
+        slowPrev.textContent =
+          slowCount > 0
+            ? `Emitted word #${slowCount} (“${STALL_TOKENS[slowCount - 1].trim()}”)`
+            : 'Request admitted to GPU';
+        slowCurr.textContent = `Stalled — running 4,096-token prefill chunk #${chunkNum}`;
+        slowCurr.className = 'chunk-log-curr is-alert';
+      } else {
+        slowPrev.textContent =
+          chunkNum > 1
+            ? `Finished 4,096-token prefill chunk #${chunkNum - 1}`
+            : 'Request admitted to GPU';
+        slowCurr.textContent =
+          slowCount > 0
+            ? `Emitted 1 word (“${STALL_TOKENS[slowCount - 1].trim()}”) — next chunk starting…`
+            : 'Emitting first word — next chunk starting…';
+        slowCurr.className = 'chunk-log-curr';
+      }
 
       progFill.style.width = `${(p * 100).toFixed(1)}%`;
     },

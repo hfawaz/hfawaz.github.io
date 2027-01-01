@@ -1,5 +1,5 @@
 ---
-title: 'Why Throughput Lies: Diagnosing Why a Production vLLM Deployment Collapsed to 5% Goodput'
+title: 'Why Throughput Lies: Diagnosing a 5% Goodput Collapse in Production vLLM'
 summary: 'Total tokens per second climbed 3.2× while user-facing goodput collapsed from 52% to 5%. A visual, ground-up guide to LLM serving fundamentals, why real production traffic breaks standard benchmarks, and the four bottlenecks behind a 5% goodput collapse.'
 publishedAt: '2027-01-04'
 hideLeadFigure: true
@@ -27,13 +27,13 @@ If you only look at an aggregate throughput chart, the baseline production [`Qwe
 
 Meanwhile, real users were staring at frozen chat streams and ten-minute timeouts.
 
-At that exact throughput peak—still less than a fifth of historical production traffic—only **5% of requests** actually delivered an acceptable experience. The rest waited minutes for the first word, crawled at roughly one token per second, or timed out completely (**Fig. 1**).
+At that exact throughput peak—still less than a fifth of historical production traffic—only **5% of requests** actually delivered an acceptable experience. The rest waited minutes for the first word, crawled at roughly one token per second, or timed out completely ([**Fig. 1**](#fig-1)).
 
 That gap between healthy-looking throughput and broken user experience is the central trap of LLM serving. This post kicks off a **six-part empirical playbook** backed by open-source benchmark code on GitHub ([`hfawaz/vllm-benchmark`](https://github.com/hfawaz/vllm-benchmark)), tracking how this production workload moved from **5% to 70% goodput**.
 
 Before touching a single vLLM flag, the first step was fixing how performance is measured and diagnosing _why_ the baseline deployment collapsed.
 
-<figure class="anim-figure">
+<figure class="anim-figure" id="fig-1">
   <div
     class="anim-stage"
     data-vllm-chart="hero-loop"
@@ -55,9 +55,9 @@ Before diving into the baseline numbers, let's establish the shared vocabulary u
 
 Running a language model for one user in a Python script is straightforward. Serving dozens of concurrent users on shared GPUs is a much harder systems problem: prompts have wildly different lengths, replies finish at unpredictable times, and GPU memory fragments quickly.
 
-**[vLLM](https://docs.vllm.ai/en/stable/)** is an open-source serving engine built to keep GPUs busy across concurrent users. Instead of processing requests one at a time, it groups active users dynamically using **[continuous batching](https://www.usenix.org/conference/osdi22/presentation/yu)** and manages GPU memory in compact reusable pages via **[PagedAttention](https://arxiv.org/abs/2309.06180)**. **Fig. 2** contrasts sequential serving against continuous batching on a single timeline.
+**[vLLM](https://docs.vllm.ai/en/stable/)** is an open-source serving engine built to keep GPUs busy across concurrent users. Instead of processing requests one at a time, it groups active users dynamically using **[continuous batching](https://www.usenix.org/conference/osdi22/presentation/yu)** and manages GPU memory in compact reusable pages via **[PagedAttention](https://arxiv.org/abs/2309.06180)**. [**Fig. 2**](#fig-2) contrasts sequential serving against continuous batching on a single timeline.
 
-<figure class="anim-figure">
+<figure class="anim-figure" id="fig-2">
   <div
     class="anim-stage"
     data-vllm-chart="vllm-batching"
@@ -107,9 +107,9 @@ In this production deployment, the latency targets are **TTFT ≤ 5 seconds** an
 
 ## The Baseline Collapse
 
-With those metrics defined, **Fig. 3** and **Table 1** summarize the baseline [`Qwen3.6-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8) deployment running on two 24 GB NVIDIA L4 GPUs across three arrival rates under realistic production traffic.
+With those metrics defined, [**Fig. 3**](#fig-3) and [**Table 1**](#table-1) summarize the baseline [`Qwen3.6-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8) deployment running on two 24 GB NVIDIA L4 GPUs across three arrival rates under realistic production traffic.
 
-<figure class="article-figure">
+<figure class="article-figure" id="fig-3">
   <div class="article-figure-frame">
     <img src="/figures/vllm-part1-goodput.svg" width="640" height="276" alt="Combined chart with a green left Y-axis showing total throughput climbing 3.2x from 865 to 2,740 tokens per second and a terracotta right Y-axis showing goodput collapsing from 52% to 41% to 5% with 7 timeouts." />
   </div>
@@ -118,7 +118,7 @@ With those metrics defined, **Fig. 3** and **Table 1** summarize the baseline [`
   </figcaption>
 </figure>
 
-<figure class="table-figure">
+<figure class="table-figure" id="table-1">
   <div
     class="table-wrap"
     tabindex="0"
@@ -165,15 +165,15 @@ With those metrics defined, **Fig. 3** and **Table 1** summarize the baseline [`
   </figcaption>
 </figure>
 
-As **Table 1** shows, even at one request every 40 seconds (`0.025 RPS`), nearly half of requests missed the latency targets. Pushing load to `0.10 RPS` drove median wait times past three minutes and caused seven 10-minute timeouts.
+As [**Table 1**](#table-1) shows, even at one request every 40 seconds (`0.025 RPS`), nearly half of requests missed the latency targets. Pushing load to `0.10 RPS` drove median wait times past three minutes and caused seven 10-minute timeouts.
 
 ## Real Production Traffic Is Bimodal and Bursty
 
-Standard LLM benchmarks—like vLLM's own default [`vllm bench serve`](https://docs.vllm.ai/en/stable/cli/bench/serve/) synthetic profile (`--random-input-len 1024`, `--random-output-len 128`, steady Poisson `--burstiness 1.0`)—assume short, uniform prompts arriving smoothly over time. Real enterprise traffic looks completely different.
+Public LLM serving benchmarks—such as the automated serving suites tracked on vLLM's public [Performance Dashboard](https://docs.vllm.ai/en/stable/benchmarking/dashboard/) (which evaluate TTFT, TPOT, and throughput on short conversational datasets like ShareGPT or fixed-length synthetic traffic under steady arrivals)—look very different from heavy-tailed enterprise traffic.
 
-Across a month of working-hour production traffic, two opposite workloads collided on the same GPUs: frequent short prompts generating rich answers, and a smaller wave of massive document-analysis prompts returning short answers yet dominating nearly all prompt-reading compute. **Fig. 4** replays a full 10-minute production window to show how sharply requests, output tokens, and input tokens diverge.
+Across a month of working-hour production traffic, two opposite workloads collided on the same GPUs: frequent short prompts generating rich answers, and a smaller wave of massive document-analysis prompts returning short answers yet dominating nearly all prompt-reading compute. [**Fig. 4**](#fig-4) replays a full 10-minute production window to show how sharply requests, output tokens, and input tokens diverge.
 
-<figure class="anim-figure">
+<figure class="anim-figure" id="fig-4">
   <div
     class="anim-stage"
     data-vllm-chart="traffic-shape"
@@ -201,9 +201,9 @@ On two 24 GB NVIDIA L4 GPUs, model weights alone occupy **17.2 GiB per GPU**, le
 
 On a quiet GPU, this deployment streams at **82 tokens per second**—well ahead of the 30 tok/s target.
 
-To stop long prompts from locking the GPU for a full minute, vLLM enables **[chunked prefill](https://docs.vllm.ai/en/stable/configuration/optimization/?h=optim#chunked-prefill)**, slicing long prompts into 4,096-token chunks interleaved with active replies. On two L4s, however, even one 4,096-token chunk freezes active decode streams noticeably—stretching real baseline replies to roughly **1 token per second** (and **Fig. 5** illustrates the stall effect at a slightly brisker 0.5 s/token pace so the freeze-and-drip cadence is easy to follow).
+To stop long prompts from locking the GPU for a full minute, vLLM enables **[chunked prefill](https://docs.vllm.ai/en/stable/configuration/optimization/?h=optim#chunked-prefill)**, slicing long prompts into 4,096-token chunks interleaved with active replies. On two L4s, however, even one 4,096-token chunk freezes active decode streams noticeably—stretching real baseline replies to roughly **1 token per second** (and [**Fig. 5**](#fig-5) illustrates the stall effect at a slightly brisker 0.5 s/token pace so the freeze-and-drip cadence is easy to follow).
 
-<figure class="anim-figure">
+<figure class="anim-figure" id="fig-5">
   <div
     class="anim-stage"
     data-vllm-chart="chunk-stall-loop"
@@ -228,9 +228,9 @@ Two separate issues erased nearly every hit:
 
 ### 4. The Raw Hardware Prefill Wall
 
-Finally, two 72 W PCIe L4 GPUs have a hard compute ceiling: even on an empty server, uncached prefill runs at roughly **3,000–5,150 tokens/second**, putting the 5-second uncached TTFT limit around **22,000 tokens**. **Fig. 6** plots the production prompt-length distribution against that wall.
+Finally, two 72 W PCIe L4 GPUs have a hard compute ceiling: even on an empty server, uncached prefill runs at roughly **3,000–5,150 tokens/second**, putting the 5-second uncached TTFT limit around **22,000 tokens**. [**Fig. 6**](#fig-6) plots the production prompt-length distribution against that wall.
 
-<figure class="article-figure">
+<figure class="article-figure" id="fig-6">
   <div class="article-figure-frame">
     <img src="/figures/vllm-part1-prefill-wall.svg" width="640" height="268" alt="Static survival curve showing the share of production prompts exceeding each token length against a vertical dashed line at 22,000 tokens marking the 5-second uncached prefill ceiling on two L4 GPUs, leaving roughly 35% of prompts unreachable without prefix caching." />
   </div>
@@ -245,13 +245,13 @@ This is why **[prefix caching](https://docs.vllm.ai/en/stable/features/automatic
 
 Before starting optimizations, three rules were enforced in the open-source GitHub benchmark runner ([`hfawaz/vllm-benchmark`](https://github.com/hfawaz/vllm-benchmark)) so every comparison stayed fair:
 
-1. **Test realistic bimodal, bursty traffic:** Screen changes with fast synthetic micro-tests first, then validate winners under the real heavy-tailed prompt distribution and bursty arrival pattern shown in **Fig. 4**.
+1. **Test realistic bimodal, bursty traffic:** Screen changes with fast synthetic micro-tests first, then validate winners under the real heavy-tailed prompt distribution and bursty arrival pattern shown in [**Fig. 4**](#fig-4).
 2. **Isolate every run cleanly:** Disable autoscaling, verify zero restarts, and flush both GPU and host-RAM caches between load steps.
 3. **Compare equal GPU budgets (the iso-GPU rule):** Never compare a 4-GPU server against a single 2-GPU server. Always pit **4 GPUs against 4 GPUs** and **8 GPUs against 8 GPUs**.
 
 ## What Comes Next
 
-With an honest baseline (**Fig. 3**, **Table 1**) and all four bottlenecks clear, the roadmap writes itself: reclaim KV memory, revive prefix caching, shield short chats from long-prompt stalls, and scale intelligently across PCIe GPUs.
+With an honest baseline ([**Fig. 3**](#fig-3), [**Table 1**](#table-1)) and all four bottlenecks clear, the roadmap writes itself: reclaim KV memory, revive prefix caching, shield short chats from long-prompt stalls, and scale intelligently across PCIe GPUs.
 
 In **Part 2**, the investigation stays on a single 2× L4 node—showing why turning **off** Expert Parallelism beat hand-tuned Triton GPU kernels, and how upgrading vLLM unlocked **34–79× higher prefix-cache hit rates** via CPU KV offloading and finer hybrid cache blocks.
 
@@ -262,7 +262,7 @@ In **Part 2**, the investigation stays on a single 2× L4 node—showing why tur
   <li>Yu, G.-I., Jeong, J. S., Kim, G.-W., Kim, S., &amp; Chun, B.-G. (2022). <em>Orca: A Distributed Serving System for Transformer-Based Generative Models</em> (USENIX OSDI 2022). <a href="https://www.usenix.org/conference/osdi22/presentation/yu">USENIX OSDI ’22</a></li>
   <li>Zhong, Y., Liu, S., Chen, J., Hu, J., Zhu, Y., Liu, X., Jin, X., &amp; Zhang, H. (2024). <em>DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</em> (USENIX OSDI 2024). <a href="https://arxiv.org/abs/2401.09670">arXiv:2401.09670</a></li>
   <li>vLLM Blog — <a href="https://blog.vllm.ai/2023/06/20/vllm.html"><em>vLLM: Easy, Fast, and Cheap LLM Serving with PagedAttention</em> (2023)</a> and <a href="https://blog.vllm.ai/2025/01/27/v1-alpha-release.html"><em>Inside vLLM V1: High-Performance LLM Serving</em> (2025)</a>.</li>
-  <li>vLLM Documentation — <a href="https://docs.vllm.ai/en/stable/">Overview</a>, <a href="https://docs.vllm.ai/en/stable/cli/bench/serve/"><code>vllm bench serve</code> CLI</a>, <a href="https://docs.vllm.ai/en/stable/configuration/optimization/?h=optim#chunked-prefill">Chunked Prefill</a>, and <a href="https://docs.vllm.ai/en/stable/features/automatic_prefix_caching/">Automatic Prefix Caching</a>.</li>
+  <li>vLLM Documentation &amp; Benchmarks — <a href="https://docs.vllm.ai/en/stable/">Overview</a>, <a href="https://docs.vllm.ai/en/stable/benchmarking/dashboard/">Performance Dashboard</a>, <a href="https://docs.vllm.ai/en/stable/configuration/optimization/?h=optim#chunked-prefill">Chunked Prefill</a>, and <a href="https://docs.vllm.ai/en/stable/features/automatic_prefix_caching/">Automatic Prefix Caching</a>.</li>
   <li>Alammar, J. <em>The Illustrated Transformer</em>. <a href="https://jalammar.github.io/illustrated-transformer/">jalammar.github.io/illustrated-transformer</a></li>
   <li>Brysbaert, M. (2019). <em>How many words do we read per minute? A review and meta-analysis of reading rate</em>. Journal of Memory and Language, 109, 104047. <a href="https://doi.org/10.1016/j.jml.2019.104047">doi:10.1016/j.jml.2019.104047</a></li>
   <li>Nielsen, J. (1993). <em>Response Times: The 3 Important Limits</em> (Usability Engineering). <a href="https://www.nngroup.com/articles/response-times-3-important-limits/">Nielsen Norman Group</a></li>

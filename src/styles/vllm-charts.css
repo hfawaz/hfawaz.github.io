@@ -140,6 +140,12 @@ a.series-footer-slot:hover .series-footer-slot-title {
   border-style: dashed;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Numbered tables with captions */
 .table-figure {
   margin: 26px 0 32px;
@@ -147,6 +153,10 @@ a.series-footer-slot:hover .series-footer-slot-title {
   border-radius: 8px;
   background: #fff;
   overflow: hidden;
+  scroll-margin-top: 28px;
+}
+.article-figure {
+  scroll-margin-top: 28px;
 }
 .table-figure .table-wrap {
   width: 100%;
@@ -249,6 +259,8 @@ a.series-footer-slot:hover .series-footer-slot-title {
   border-radius: 10px;
   background: var(--bg);
   overflow: hidden;
+  overflow-anchor: none;
+  scroll-margin-top: 28px;
   box-shadow: 0 2px 8px rgba(37, 53, 46, 0.04);
 }
 .anim-stage {
@@ -360,6 +372,11 @@ a.series-footer-slot:hover .series-footer-slot-title {
   white-space: nowrap;
   background: var(--soft);
   color: var(--green);
+}
+.a-badge.is-fixed-clock {
+  min-width: 152px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .a-badge.is-warn {
   background: var(--a-amber-soft);
@@ -521,7 +538,8 @@ a.series-footer-slot:hover .series-footer-slot-title {
   color: var(--ink);
 }
 .stream-box {
-  min-height: 82px;
+  height: 112px;
+  overflow: hidden;
   padding: 10px 12px;
   border-radius: 6px;
   background: var(--bg);
@@ -531,6 +549,35 @@ a.series-footer-slot:hover .series-footer-slot-title {
   line-height: 1.55;
   color: var(--ink);
   word-break: break-word;
+}
+.chunk-log {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 44px;
+  overflow: hidden;
+  font-size: 0.73rem;
+  line-height: 1.4;
+}
+.chunk-log-prev {
+  color: #6b766e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chunk-log-curr {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chunk-log-curr.is-alert {
+  color: var(--a-danger);
+}
+.chunk-log-curr.is-ok {
+  color: var(--green);
 }
 .stream-cursor {
   display: inline-block;

@@ -27,7 +27,7 @@
 
 ### Part 1 — Measurement, Traffic Patterns & Diagnosis
 
-- **Headline:** _Why Throughput Lies: Diagnosing Why Our vLLM Deployment Collapsed to 5% Goodput_
+- **Headline:** _Why Throughput Lies: Diagnosing a 5% Goodput Collapse in Production vLLM_
 - **Target Date:** `2027-01-04` (Mon)
 - **Core Lesson:** Aggregate `tok/s` hides terrible user experience; optimize **joint SLO goodput** (`TTFT <= 5,000 ms` and `TPOT <= 33.33 ms` / `>= 30 tok/s`) under realistic bimodal, bursty production traffic.
 - **Key Content & Numbers:**

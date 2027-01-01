@@ -1734,6 +1734,16 @@ em {
   font-size: 0.76rem;
   color: var(--muted);
 }
+.article-keywords {
+  margin: 12px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.article-keywords strong {
+  color: var(--ink);
+  font-weight: 600;
+}
 
 .blog-article-layout {
   grid-template-columns: 250px minmax(0, 1fr);

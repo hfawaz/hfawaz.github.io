@@ -41,10 +41,6 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
 <Layout title={title} description={summary} ogType="article">
   <div class="wrap">
     <header class="article-header">
-      <a class="back-link" href="/blog/">
-        <span aria-hidden="true">←</span> All posts
-      </a>
-      <p class="blog-tags">{tags.join(' · ')}</p>
       <h1>{title}</h1>
       <p class="article-summary">{summary}</p>
       <div class="article-meta">
@@ -71,6 +67,9 @@ const hasSidebar = tocHeadings.length > 0 || !!paper || !!series;
           </>
         )}
       </div>
+      <p class="article-keywords">
+        <strong>Keywords:</strong> {tags.join(', ')}
+      </p>
     </header>
 
     <div
