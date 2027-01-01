@@ -235,6 +235,9 @@ function mountHeroLoop(stage: HTMLElement): void {
   const progFill = el('div', 'anim-progress-fill');
   progTrack.append(progFill);
 
+  let lastIdx = -1;
+  let lastProg = '';
+
   const ctrl = runLoop(
     stage,
     9000,
@@ -244,57 +247,69 @@ function mountHeroLoop(stage: HTMLElement): void {
       const local = progress * 3 - idx;
       const st = HERO_STAGES[idx];
 
-      pillBtns.forEach((b, i) => {
-        const active = i === idx;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-      tpNum.textContent = st.tp;
-      tpTag.textContent = st.tpTag;
-      tpFill.style.width = `${st.tpPct}%`;
+      if (idx !== lastIdx) {
+        pillBtns.forEach((b, i) => {
+          const active = i === idx;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        tpNum.textContent = st.tp;
+        tpTag.textContent = st.tpTag;
+        tpFill.style.width = `${st.tpPct}%`;
 
-      gpNum.textContent = st.gp;
-      gpNum.className =
-        'hero-gp-num' +
-        (st.gpTone === 'warn'
-          ? ' is-warn'
-          : st.gpTone === 'danger'
-            ? ' is-danger'
-            : '');
-      gpTag.textContent = st.gpTag;
-      gpTag.className =
-        'a-badge' +
-        (st.gpTone === 'warn'
-          ? ' is-warn'
-          : st.gpTone === 'danger'
-            ? ' is-danger'
-            : '');
-      gpPanel.classList.toggle('is-alert', st.gpTone === 'danger');
+        gpNum.textContent = st.gp;
+        gpNum.className =
+          'hero-gp-num' +
+          (st.gpTone === 'warn'
+            ? ' is-warn'
+            : st.gpTone === 'danger'
+              ? ' is-danger'
+              : '');
+        gpTag.textContent = st.gpTag;
+        gpTag.className =
+          'a-badge' +
+          (st.gpTone === 'warn'
+            ? ' is-warn'
+            : st.gpTone === 'danger'
+              ? ' is-danger'
+              : '');
+        gpPanel.classList.toggle('is-alert', st.gpTone === 'danger');
+
+        st.users.forEach((u, i) => {
+          userRows[i].bar.style.width = `${u.fill}%`;
+          userRows[i].bar.className =
+            'hero-user-bar' +
+            (u.tone === 'slow'
+              ? ' is-slow'
+              : u.tone === 'stuck'
+                ? ' is-stuck'
+                : '');
+          userRows[i].state.textContent = u.state;
+          userRows[i].state.className =
+            'hero-user-state' +
+            (u.tone === 'slow'
+              ? ' is-slow'
+              : u.tone === 'stuck'
+                ? ' is-stuck'
+                : '');
+        });
+        lastIdx = idx;
+      }
 
       st.users.forEach((u, i) => {
-        const wave =
-          u.tone === 'ok' && !isPaused
-            ? Math.sin(local * Math.PI * 3 + i) * 5
-            : 0;
-        userRows[i].bar.style.width =
-          `${Math.max(4, Math.min(100, u.fill + wave))}%`;
-        userRows[i].bar.className =
-          'hero-user-bar' +
-          (u.tone === 'slow'
-            ? ' is-slow'
-            : u.tone === 'stuck'
-              ? ' is-stuck'
-              : '');
-        userRows[i].state.textContent = u.state;
-        userRows[i].state.className =
-          'hero-user-state' +
-          (u.tone === 'slow'
-            ? ' is-slow'
-            : u.tone === 'stuck'
-              ? ' is-stuck'
-              : '');
+        if (u.tone === 'ok' && !isPaused) {
+          const scale = 1 + Math.sin(local * Math.PI * 3 + i) * 0.03;
+          userRows[i].bar.style.transform = `scaleX(${scale.toFixed(4)})`;
+        } else if (userRows[i].bar.style.transform) {
+          userRows[i].bar.style.transform = '';
+        }
       });
-      progFill.style.width = `${(progress * 100).toFixed(1)}%`;
+
+      const progStr = `${(progress * 100).toFixed(1)}%`;
+      if (progStr !== lastProg) {
+        progFill.style.width = progStr;
+        lastProg = progStr;
+      }
     },
     0.84,
   );

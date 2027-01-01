@@ -442,6 +442,7 @@ a.series-footer-slot:hover .series-footer-slot-title {
   height: 100%;
   border-radius: 999px;
   background: var(--green);
+  transform-origin: left center;
   transition:
     width 0.35s ease,
     background 0.35s ease;

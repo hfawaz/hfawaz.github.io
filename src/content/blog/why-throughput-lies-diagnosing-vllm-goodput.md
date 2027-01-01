@@ -213,7 +213,7 @@ To stop long prompts from locking the GPU for a full minute, vLLM enables **[chu
     <p><strong>Prefill chunk stalls:</strong> On an idle GPU, replies stream cleanly at 82 tok/s. Behind a long prompt’s 4,096-token prefill chunks, active replies stall on every chunk—violating the 33.3 ms TPOT target.</p>
   </div>
   <figcaption>
-    <strong>Fig. 5 · How prefill chunks freeze active replies.</strong> Quiet-GPU decoding runs at 82 tok/s (left). On a shared GPU (right), each 4,096-token prefill chunk blocks token output—shown here at an illustrative ~0.5 s/token pace (~2 tok/s, already 15× slower than the 33.3 ms SLO; worst-case baseline stalls reached ~1 s/token).
+    <strong>Fig. 5 · How prefill chunks freeze active replies.</strong> In the <em>Quiet GPU</em> panel, decoding runs at 82 tok/s. In the <em>Shared GPU</em> panel, each 4,096-token prefill chunk blocks token output—shown here at an illustrative ~0.5 s/token pace (~2 tok/s, already 15× slower than the 33.3 ms SLO; worst-case baseline stalls reached ~1 s/token).
   </figcaption>
 </figure>
 

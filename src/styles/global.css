@@ -1697,19 +1697,6 @@ em {
   margin-bottom: 48px;
   max-width: 860px;
 }
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.76rem;
-  font-weight: 550;
-  color: var(--muted);
-  text-decoration: none;
-  margin-bottom: 24px;
-}
-.back-link:hover {
-  color: var(--green);
-}
 .article-header .eyebrow {
   color: var(--green);
   margin-bottom: 14px;
