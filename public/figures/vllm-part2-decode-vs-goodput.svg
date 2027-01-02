@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 292" width="640" height="292" role="img" aria-labelledby="vllm-p2-scatter-title vllm-p2-scatter-desc">
+  <title id="vllm-p2-scatter-title">Solo Decode Speed vs. Production Goodput on 2x NVIDIA L4</title>
+  <desc id="vllm-p2-scatter-desc">Scatter plot comparing solo 1k-prompt decode speed in tokens per second on the X-axis against calibrated 0.05 RPS production goodput percentage on the Y-axis. Hand-tuned Triton kernels push solo decode speed to 94.3 tok/s yet deliver 43% to 45% goodput—below untuned Pure TP=2 at 47%—while the v0.36.0 combined stack reaches 96.2 tok/s and 47% goodput with 55x higher prefix-cache hits.</desc>
+  <rect width="640" height="292" fill="#ffffff" />
+
+  <!-- Top legend -->
+  <g transform="translate(64, 21)" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">
+    <circle cx="6" cy="-3" r="5" fill="#9e3521" />
+    <text x="16" y="1" fill="#445349">vLLM 0.21.0 baseline / regressed</text>
+
+    <circle cx="212" cy="-3" r="5" fill="#8a5308" />
+    <text x="222" y="1" fill="#445349">Custom L4 Triton kernels</text>
+
+    <circle cx="382" cy="-3" r="5" fill="#285542" />
+    <text x="392" y="1" fill="#285542">Adopted winners</text>
+  </g>
+
+  <!-- Plot bounds: x=64..596 (width 532, 78..100 tok/s), y=44..232 (height 188, 36%..52%) -->
+  <!-- x(toks) = 64 + ((toks - 78) / 22) * 532 -->
+  <!-- y(gp)   = 232 - ((gp - 36) / 16) * 188 -->
+
+  <!-- Horizontal reference band at 47% (Pure TP=2 ceiling on 2x L4) -->
+  <line x1="64" y1="102.75" x2="596" y2="102.75" stroke="#285542" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.55" />
+  <text x="70" y="96.5" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" fill="#285542">2× L4 ceiling (47%)</text>
+
+  <!-- Horizontal gridlines: 36%, 40%, 44%, 48%, 52% -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#4d5a51" text-anchor="end">
+    <line x1="64" y1="232" x2="596" y2="232" stroke="#bac4b8" stroke-width="1" />
+    <text x="56" y="236">36%</text>
+
+    <line x1="64" y1="185" x2="596" y2="185" stroke="#ecefe7" stroke-width="1" />
+    <text x="56" y="189">40%</text>
+
+    <line x1="64" y1="138" x2="596" y2="138" stroke="#ecefe7" stroke-width="1" />
+    <text x="56" y="142">44%</text>
+
+    <line x1="64" y1="91" x2="596" y2="91" stroke="#ecefe7" stroke-width="1" />
+    <text x="56" y="95">48%</text>
+
+    <line x1="64" y1="44" x2="596" y2="44" stroke="#ecefe7" stroke-width="1" />
+    <text x="56" y="48">52%</text>
+  </g>
+
+  <!-- Vertical gridlines: 80, 84, 88, 92, 96, 100 tok/s -->
+  <!-- 80: 112.4 | 84: 209.1 | 88: 305.8 | 92: 402.5 | 96: 499.3 | 100: 596 -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#4d5a51" text-anchor="middle">
+    <line x1="112.4" y1="44" x2="112.4" y2="232" stroke="#ecefe7" stroke-width="1" />
+    <text x="112.4" y="249">80</text>
+
+    <line x1="209.1" y1="44" x2="209.1" y2="232" stroke="#ecefe7" stroke-width="1" />
+    <text x="209.1" y="249">84</text>
+
+    <line x1="305.8" y1="44" x2="305.8" y2="232" stroke="#ecefe7" stroke-width="1" />
+    <text x="305.8" y="249">88</text>
+
+    <line x1="402.5" y1="44" x2="402.5" y2="232" stroke="#ecefe7" stroke-width="1" />
+    <text x="402.5" y="249">92</text>
+
+    <line x1="499.3" y1="44" x2="499.3" y2="232" stroke="#ecefe7" stroke-width="1" />
+    <text x="499.3" y="249">96</text>
+
+    <line x1="596" y1="44" x2="596" y2="232" stroke="#ecefe7" stroke-width="1" />
+    <text x="596" y="249">100</text>
+  </g>
+
+  <!-- Left Y-axis spine -->
+  <line x1="64" y1="44" x2="64" y2="232" stroke="#bac4b8" stroke-width="1" />
+
+  <!-- Connecting arrow: Pure TP=2 (84.7, 47%) -> + Custom Triton (94.3, 45%) showing faster solo decode with flat/lower goodput -->
+  <path d="M236,104 Q346,112 449,125" fill="none" stroke="#8a5308" stroke-width="1.8" stroke-dasharray="4 3" />
+  <polygon points="451,125.3 443,121.2 444.2,128.8" fill="#8a5308" />
+  <rect x="257" y="114" width="166" height="20" rx="4" fill="#fbf3e4" stroke="#e4c99b" stroke-width="1" />
+  <text x="340" y="127.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="650" fill="#8a5308">+10% solo decode, -2 pp goodput</text>
+
+  <!-- Data points -->
+  <!-- 1. Baseline (v0.21.0, EP on): 81.1 tok/s -> x=139.0, 41% -> y=173.25 -->
+  <circle cx="139" cy="173.25" r="7" fill="#9e3521" stroke="#ffffff" stroke-width="2" />
+  <text x="139" y="194" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#9e3521">Baseline (EP on)</text>
+  <text x="139" y="207" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" fill="#6b2416">81.1 tok/s · 41%</text>
+
+  <!-- 2. Pure TP=2 (v0.21.0, EP off): 84.7 tok/s -> x=226.0, 47% -> y=102.75 -->
+  <circle cx="226" cy="102.75" r="7" fill="#285542" stroke="#ffffff" stroke-width="2" />
+  <text x="226" y="75" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#285542">Pure TP=2 (v0.21.0)</text>
+  <text x="226" y="88" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" fill="#445349">84.7 tok/s · 47% (+6 pp)</text>
+
+  <!-- 3. Custom Triton alone: 93.2 tok/s (10.73ms) -> x=431.6, 43% -> y=149.75 -->
+  <circle cx="431.6" cy="149.75" r="6.5" fill="#8a5308" stroke="#ffffff" stroke-width="2" />
+  <text x="415" y="168" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#8a5308">Triton alone</text>
+  <text x="415" y="180" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="9.2" fill="#6e440a">93.2 tok/s · 43%</text>
+
+  <!-- 4. Custom Triton + fusion: 94.3 tok/s (10.60ms) -> x=458.2, 45% -> y=126.25 -->
+  <circle cx="458.2" cy="126.25" r="7" fill="#8a5308" stroke="#ffffff" stroke-width="2" />
+  <text x="469" y="143" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#8a5308">Triton + fusion</text>
+  <text x="469" y="155" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="9.2" fill="#6e440a">94.3 tok/s · 45%</text>
+
+  <!-- 5. v0.36.0 Default (extensible KV off): 94.6 tok/s (10.57ms) -> x=465.4, 42% -> y=161.5 -->
+  <circle cx="465.4" cy="161.5" r="6.5" fill="#9e3521" stroke="#ffffff" stroke-width="2" />
+  <text x="476" y="182" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#9e3521">v0.36.0 default</text>
+  <text x="476" y="194" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="9.2" fill="#6b2416">94.6 tok/s · 42% (no offload)</text>
+
+  <!-- 6. v0.36.0 Combined Stack: 96.2 tok/s (10.40ms) -> x=504.1, 47% -> y=102.75 -->
+  <circle cx="504.1" cy="102.75" r="8" fill="#285542" stroke="#ffffff" stroke-width="2.2" />
+  <rect x="424" y="50" width="166" height="38" rx="5" fill="#eef4ef" stroke="#9cbba8" stroke-width="1" />
+  <text x="507" y="66" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#285542">v0.36.0 Combined Stack</text>
+  <text x="507" y="80" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.3" font-weight="600" fill="#36453c">96.2 tok/s · 47% · 55× cache hits</text>
+  <line x1="504.1" y1="88" x2="504.1" y2="94.5" stroke="#285542" stroke-width="1.4" />
+
+  <!-- Axis titles -->
+  <text x="330" y="274" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#4d5a51">Solo 1k-prompt decode speed (tok/s)</text>
+  <text x="16" y="138" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#4d5a51" transform="rotate(-90 16 138)">Production Goodput at 0.05 RPS (%)</text>
+</svg>

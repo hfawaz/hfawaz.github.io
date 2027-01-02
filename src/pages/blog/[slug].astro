@@ -370,5 +370,10 @@ const articleHtml = post.entry.rendered?.html
     if (document.querySelector(part1Charts)) {
       import('../../scripts/vllm-part1-charts');
     }
+    const part2Charts =
+      '[data-vllm-chart="part2-hero-loop"], [data-vllm-chart="part2-tp-vs-ep"], [data-vllm-chart="part2-mamba-offload"]';
+    if (document.querySelector(part2Charts)) {
+      import('../../scripts/vllm-part2-charts');
+    }
   </script>
 </Layout>
