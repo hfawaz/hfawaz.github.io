@@ -17,7 +17,7 @@
 | Part  | Target Date (Weekly Mon) | Alt. Date (Mon/Thu) | Proposed Slug                                          |  Status   | PR  |
 | :---: | :----------------------: | :-----------------: | ------------------------------------------------------ | :-------: | :-: |
 | **1** |       `2027-01-04`       |    `2027-01-04`     | `why-throughput-lies-diagnosing-vllm-goodput`          | Published | #11 |
-| **2** |       `2027-01-11`       |    `2027-01-07`     | `tuning-vllm-single-node-upgrade-vs-triton-kernels`    |  Drafted  |  —  |
+| **2** |       `2027-01-11`       |    `2027-01-07`     | `tuning-vllm-single-node-upgrade-vs-triton-kernels`    |   In PR   | #12 |
 | **3** |       `2027-01-18`       |    `2027-01-11`     | `scaling-vllm-pcie-gpus-pp-tp-vs-native-dp`            |  Planned  |  —  |
 | **4** |       `2027-01-25`       |    `2027-01-14`     | `disaggregated-prefill-decode-pcie-gpus-reality-check` |  Planned  |  —  |
 | **5** |       `2027-02-01`       |    `2027-01-18`     | `soft-context-length-routing-llm-d-vllm`               |  Planned  |  —  |
